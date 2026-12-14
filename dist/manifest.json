@@ -1,0 +1,260 @@
+{
+  "schema": 1,
+  "name": "Core",
+  "updated": "2026-12-14T08:50:25.505Z",
+  "minAppBuild": 5,
+  "prelude": {
+    "file": "prelude.js",
+    "sha256": "99896e0f635c50e448cd555383de4d7947b949377ac9c04218d287147cc2fc0a",
+    "version": 6
+  },
+  "race": {
+    "providerTimeoutMs": 6000,
+    "graceAfterFirstMs": 2500,
+    "hardDeadlineMs": 9000,
+    "validateTimeoutMs": 3500,
+    "cacheMinutes": 180
+  },
+  "config": {},
+  "plugins": [
+    {
+      "id": "moviebox",
+      "name": "MovieBox",
+      "kinds": [
+        "movie",
+        "tv"
+      ],
+      "enabled": true,
+      "priority": 100,
+      "wave": 1,
+      "version": 2,
+      "sha256": "a4040b4b421dde348e3df0255d2e68259bfd95fffd93e288127f5f604798d8c1",
+      "file": "plugins/moviebox.js",
+      "bytes": 7951
+    },
+    {
+      "id": "vidrock",
+      "name": "VidRock",
+      "kinds": [
+        "movie",
+        "tv"
+      ],
+      "enabled": true,
+      "priority": 90,
+      "wave": 1,
+      "version": 1,
+      "sha256": "dad11b0df2b5fedd2a307ec8deeba514b42f50d8d8a0d030d9e001faea9fdf7f",
+      "file": "plugins/vidrock.js",
+      "bytes": 3719
+    },
+    {
+      "id": "framex",
+      "name": "FrameX",
+      "kinds": [
+        "movie",
+        "tv"
+      ],
+      "enabled": true,
+      "priority": 88,
+      "wave": 1,
+      "version": 1,
+      "sha256": "9e92e0f90bcc6d52cb2c3bbfde9b9e0e269fdb7a2741c95bf152c13841943297",
+      "file": "plugins/framex.js",
+      "bytes": 1267
+    },
+    {
+      "id": "vidlink",
+      "name": "VidLink",
+      "kinds": [
+        "movie",
+        "tv"
+      ],
+      "enabled": true,
+      "priority": 85,
+      "wave": 1,
+      "version": 1,
+      "sha256": "4ce518a1aae152605c7bd16c24aac3eb057f68a5f3f9a073332c4b4f5162a723",
+      "file": "plugins/vidlink.js",
+      "bytes": 4053
+    },
+    {
+      "id": "vidzee",
+      "name": "VidZee",
+      "kinds": [
+        "movie",
+        "tv"
+      ],
+      "enabled": true,
+      "priority": 80,
+      "wave": 1,
+      "version": 1,
+      "sha256": "7afa036a839dafcacf0567aa011c8f57b5ce11a25cf349d5aac9c82084709c05",
+      "file": "plugins/vidzee.js",
+      "bytes": 2519
+    },
+    {
+      "id": "autoembed",
+      "name": "AutoEmbed",
+      "kinds": [
+        "movie",
+        "tv"
+      ],
+      "enabled": true,
+      "priority": 78,
+      "wave": 1,
+      "version": 1,
+      "sha256": "4d839981f57a39c590ebf7162cb5c1ac9462d7c9d9b51167dc93f987fee62ddf",
+      "file": "plugins/autoembed.js",
+      "bytes": 3206
+    },
+    {
+      "id": "vidsrc",
+      "name": "VidSrc",
+      "kinds": [
+        "movie",
+        "tv"
+      ],
+      "enabled": true,
+      "priority": 76,
+      "wave": 1,
+      "version": 1,
+      "sha256": "48e4ab5117950ca54de19bd1b935e9220653e4047ae4fe7a084d2bba4ad666c2",
+      "file": "plugins/vidsrc.js",
+      "bytes": 2920
+    },
+    {
+      "id": "purstream",
+      "name": "PurStream",
+      "kinds": [
+        "movie",
+        "tv"
+      ],
+      "enabled": true,
+      "priority": 70,
+      "wave": 2,
+      "version": 1,
+      "sha256": "dc65bea35cd52917053285d96c5b262d56fb2979170f2443562a765710787b66",
+      "file": "plugins/purstream.js",
+      "bytes": 7045
+    },
+    {
+      "id": "vidprime",
+      "name": "VidPrime",
+      "kinds": [
+        "movie",
+        "tv"
+      ],
+      "enabled": true,
+      "priority": 65,
+      "wave": 2,
+      "version": 1,
+      "sha256": "3fe5a10db57634c454bbe8005398d3c400d7edc51d46547b40b6e1ecd386e5cd",
+      "file": "plugins/vidprime.js",
+      "bytes": 1162
+    },
+    {
+      "id": "xpass",
+      "name": "XPass",
+      "kinds": [
+        "movie",
+        "tv"
+      ],
+      "enabled": true,
+      "priority": 60,
+      "wave": 2,
+      "version": 1,
+      "sha256": "f129cbd95124306dfced6ba8054f8da42701896f6d33a89b79a6ba77da0b12dd",
+      "file": "plugins/xpass.js",
+      "bytes": 4400
+    },
+    {
+      "id": "kickassanime",
+      "name": "KickAssAnime",
+      "kinds": [
+        "anime"
+      ],
+      "enabled": true,
+      "priority": 90,
+      "wave": 1,
+      "version": 1,
+      "sha256": "48f3f8f9b60ce7d06e558b80d0d14700185bb50ba152d9b910886eb8be8619a6",
+      "file": "plugins/kickassanime.js",
+      "bytes": 20869
+    },
+    {
+      "id": "animeheaven",
+      "name": "AnimeHeaven",
+      "kinds": [
+        "anime"
+      ],
+      "enabled": true,
+      "priority": 85,
+      "wave": 1,
+      "version": 1,
+      "sha256": "d2dba1c3950b759da1638b3dbf8e56eb801d53b35f6e13a01ab06c15280a1ec0",
+      "file": "plugins/animeheaven.js",
+      "bytes": 26408
+    },
+    {
+      "id": "daddylive",
+      "name": "DaddyLive",
+      "kinds": [
+        "live"
+      ],
+      "enabled": true,
+      "priority": 90,
+      "wave": 1,
+      "version": 1,
+      "sha256": "5ad94a2bc77e63a1834927fa24f0a0f2ca35cb3cffed49aa52c03a2dc19b0729",
+      "file": "plugins/daddylive.js",
+      "bytes": 18199
+    },
+    {
+      "id": "huhu",
+      "name": "HUHU",
+      "kinds": [
+        "live"
+      ],
+      "enabled": true,
+      "priority": 80,
+      "wave": 1,
+      "version": 2,
+      "sha256": "19d404b2998a22696538a6799b773f1151efd4c506f2c7549ba6a72a1ebf0cd8",
+      "file": "plugins/huhu.js",
+      "bytes": 3806
+    },
+    {
+      "id": "ss99",
+      "name": "StreamSports99",
+      "kinds": [
+        "live"
+      ],
+      "enabled": true,
+      "priority": 75,
+      "wave": 1,
+      "version": 1,
+      "sha256": "959a665e2da88e3e507d98b5ccc4615a5ccb053ad741cefeaa3c699c2caf3bcb",
+      "file": "plugins/ss99.js",
+      "bytes": 3304
+    },
+    {
+      "id": "ppv",
+      "name": "PPV",
+      "kinds": [
+        "live"
+      ],
+      "enabled": true,
+      "priority": 70,
+      "wave": 1,
+      "version": 1,
+      "sha256": "f4442f6e900fb1c39f6320a475bdb69b5aada60d9fc1c98f18a475f661ce9252",
+      "file": "plugins/ppv.js",
+      "bytes": 3649
+    }
+  ],
+  "bundle": {
+    "file": "core.js",
+    "sha256": "6993528ac0f6d547e421ca85b1f5f736628bf85482ab83bf3aa760ee94b3e0cf",
+    "bytes": 782478
+  }
+}

@@ -1,0 +1,7 @@
+This engine includes code adapted from these projects; their copyright stays with their authors.
+
+water                     https://github.com/abelmutinda9-rgb/water
+Spün / MovieBox signing   vendor/spun
+Anivexa-API               https://github.com/abelmutinda9-rgb/Anivexa-API
+daddylive-stream-resolver https://github.com/Lunatic16/daddylive-stream-resolver
+iptv-hls-proxy            https://github.com/Lunatic16/iptv-hls-proxy (ISC)
