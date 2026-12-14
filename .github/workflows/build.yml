@@ -2,7 +2,7 @@ name: build
 on:
   push:
     branches: [main]
-    paths-ignore: ["dist/**", "manifest.json"]
+    paths-ignore: ["dist/**", "manifest.json", "android/**"]
   workflow_dispatch:
 permissions:
   contents: write

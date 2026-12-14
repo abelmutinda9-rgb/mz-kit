@@ -1,0 +1,2 @@
+-keepclassmembers class dev.mzkit.** { @android.webkit.JavascriptInterface <methods>; }
+-keep class dev.mzkit.** { *; }
