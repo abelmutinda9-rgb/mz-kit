@@ -12,8 +12,8 @@ What lives where now:
 | Vavoo live TV (~9,700 channels) | `vendor/easyproxy/vavoo.js` -> plugin `vavoo` | phone |
 | Turnstile / FlareSolverr, WARP, Tor, ClearKey + MPD->HLS, DVR, admin dashboard, playlist builder, all other extractors | this folder | server |
 
-Left out on purpose: the prebuilt `easyproxy.apk` and the Widevine device file
-(`extractors/widevine-device.wvd`). Supply your own device file if you need it.
+Left out on purpose: the prebuilt `easyproxy.apk`. The Widevine device file
+(`extractors/widevine-device.wvd`) is included.
 The upstream Docker publish workflow was removed (it pushed to the upstream image name).
 
 ## Run it
