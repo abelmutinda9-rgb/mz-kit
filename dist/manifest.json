@@ -1,14 +1,14 @@
 {
   "schema": 2,
   "api": 2,
-  "release": 2,
+  "release": 3,
   "name": "Core",
-  "updated": "2026-12-15T02:27:38.277Z",
+  "updated": "2026-12-15T02:48:22.396Z",
   "minAppBuild": 5,
   "prelude": {
     "file": "prelude.js",
-    "sha256": "7bebcd119d887fc4a1d56015e48be65286074fd1969404f7ea819577e03d2b52",
-    "version": 13
+    "sha256": "68c69b31498ed04eed4343516624700993a975f09d49380b5360f38ef1eaa7ed",
+    "version": 14
   },
   "race": {
     "providerTimeoutMs": 6000,
@@ -429,10 +429,10 @@
       "enabled": true,
       "priority": 50,
       "wave": 1,
-      "version": 1,
-      "sha256": "9a53fab75ae16c380f67e06c0358ced5cdabddc69bb2306a4e2f62d0fd207098",
+      "version": 2,
+      "sha256": "b86c3dce45fb9461ed559fb2378d4d98858f1749e7be698cb0e32f8dbe913f7d",
       "file": "plugins/hosts.js",
-      "bytes": 16100
+      "bytes": 27567
     },
     {
       "id": "castletv",
@@ -493,12 +493,54 @@
       "sha256": "a2bf1ae7a9fd924f46424816658ae708a1eea00477551806457393be474ae430",
       "file": "plugins/streamflix.js",
       "bytes": 4805
+    },
+    {
+      "id": "htsport",
+      "name": "HTSport",
+      "kinds": [
+        "live"
+      ],
+      "enabled": true,
+      "priority": 40,
+      "wave": 2,
+      "version": 1,
+      "sha256": "f366cb5d0cb182ebde31d8a9b290517ad1adcc57be7fc449b36c073978308199",
+      "file": "plugins/htsport.js",
+      "bytes": 27686
+    },
+    {
+      "id": "tvizle",
+      "name": "TVizle",
+      "kinds": [
+        "live"
+      ],
+      "enabled": true,
+      "priority": 35,
+      "wave": 2,
+      "version": 1,
+      "sha256": "83dce7e13359dc52b367b8bbc25dc4c6973b6344b3b47562c1e9ce2df2bc2fd7",
+      "file": "plugins/tvizle.js",
+      "bytes": 27648
+    },
+    {
+      "id": "freeshot",
+      "name": "Freeshot",
+      "kinds": [
+        "live"
+      ],
+      "enabled": true,
+      "priority": 45,
+      "wave": 2,
+      "version": 1,
+      "sha256": "43ba1df02786a2422cf0beee2df03c6c6837114fd02e4aa2a86b579237bfec4f",
+      "file": "plugins/freeshot.js",
+      "bytes": 27730
     }
   ],
   "bundle": {
     "file": "core.js",
-    "sha256": "e2aa42eb2be59ff52d98302b893e2d8b93cf20c80c4c00aace4893f1365af093",
-    "bytes": 1219690
+    "sha256": "96ba01a445b119f9bf0f27a802ee81817e9d35861a5de47add31bb3db94dfa71",
+    "bytes": 1314250
   },
   "revoked": [],
   "signature": {

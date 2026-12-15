@@ -138,7 +138,7 @@
           url: s.url, type: s.type || (/\.m3u8/i.test(s.url) ? "hls" : "file"),
           quality: s.quality || s.label || "Auto", headers: s.headers || {},
           subtitles: s.subtitles || s.captions || [], size: s.size || null, duration: s.duration || null,
-          language: s.language || s.lang || null, audio: s.audio || null, live: s.live || null,
+          language: s.language || s.lang || null, audio: s.audio || null, live: s.live || null, drm: s.drm || null,
         })) };
       } catch (e) { return { ok: false, error: String((e && e.message) || e), streams: [] }; }
     },
