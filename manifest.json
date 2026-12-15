@@ -1,14 +1,14 @@
 {
   "schema": 2,
   "api": 2,
-  "release": 1,
+  "release": 2,
   "name": "Core",
-  "updated": "2026-12-15T01:08:00.343Z",
+  "updated": "2026-12-15T02:27:38.277Z",
   "minAppBuild": 5,
   "prelude": {
     "file": "prelude.js",
-    "sha256": "8023f8902a9dad8c782f19e012596961473230b09dca931e656b63a4f92c9a43",
-    "version": 12
+    "sha256": "7bebcd119d887fc4a1d56015e48be65286074fd1969404f7ea819577e03d2b52",
+    "version": 13
   },
   "race": {
     "providerTimeoutMs": 6000,
@@ -390,12 +390,115 @@
       "sha256": "9af0fa15cc54c5c9b5e133f30ae8035294d47556ddb95572fe6924dedfdf6a66",
       "file": "plugins/espn.js",
       "bytes": 1625
+    },
+    {
+      "id": "vixsrc",
+      "name": "VixSrc",
+      "kinds": [
+        "movie",
+        "tv"
+      ],
+      "enabled": true,
+      "priority": 72,
+      "wave": 2,
+      "version": 1,
+      "sha256": "76dbe96d52ba9b851ac982d93597944efd8b9651e5e26caafe810e8872a0ff00",
+      "file": "plugins/vixsrc.js",
+      "bytes": 4489
+    },
+    {
+      "id": "vavoo",
+      "name": "Vavoo",
+      "kinds": [
+        "live"
+      ],
+      "enabled": true,
+      "priority": 78,
+      "wave": 1,
+      "version": 1,
+      "sha256": "d8417c47841afaeede5f4a1edd3e8fe4f9cf16c80d9a6fcc926ec6cfaf2c30a0",
+      "file": "plugins/vavoo.js",
+      "bytes": 4134
+    },
+    {
+      "id": "hosts",
+      "name": "File hosts (EasyProxy)",
+      "kinds": [
+        "embed"
+      ],
+      "enabled": true,
+      "priority": 50,
+      "wave": 1,
+      "version": 1,
+      "sha256": "9a53fab75ae16c380f67e06c0358ced5cdabddc69bb2306a4e2f62d0fd207098",
+      "file": "plugins/hosts.js",
+      "bytes": 16100
+    },
+    {
+      "id": "castletv",
+      "name": "CastleTV",
+      "kinds": [
+        "movie",
+        "tv"
+      ],
+      "enabled": true,
+      "priority": 74,
+      "wave": 2,
+      "version": 1,
+      "sha256": "3b11910aa1f7b257b54df63e7523674bdff7cf399ddaf7e8dc190e3117cc9aac",
+      "file": "plugins/castletv.js",
+      "bytes": 9677
+    },
+    {
+      "id": "dahmermovies",
+      "name": "DahmerMovies",
+      "kinds": [
+        "movie",
+        "tv"
+      ],
+      "enabled": true,
+      "priority": 58,
+      "wave": 2,
+      "version": 1,
+      "sha256": "2a1146aee7f8704cf470b15e781b0c3a1ffe3a3cbe82184c90f57134bfa0514c",
+      "file": "plugins/dahmermovies.js",
+      "bytes": 5305
+    },
+    {
+      "id": "netmirror",
+      "name": "NetMirror",
+      "kinds": [
+        "movie",
+        "tv"
+      ],
+      "enabled": true,
+      "priority": 62,
+      "wave": 2,
+      "version": 1,
+      "sha256": "cb8196c5f1926c505bec234ed6ff7d1df38a7b1f7bdcab859a83d4902937e0b7",
+      "file": "plugins/netmirror.js",
+      "bytes": 8182
+    },
+    {
+      "id": "streamflix",
+      "name": "StreamFlix",
+      "kinds": [
+        "movie",
+        "tv"
+      ],
+      "enabled": true,
+      "priority": 56,
+      "wave": 2,
+      "version": 1,
+      "sha256": "a2bf1ae7a9fd924f46424816658ae708a1eea00477551806457393be474ae430",
+      "file": "plugins/streamflix.js",
+      "bytes": 4805
     }
   ],
   "bundle": {
     "file": "core.js",
-    "sha256": "8a315803e58477ee443e2d8bd7d034e8c9e9506d2093ff619b524e4e2b8ba55b",
-    "bytes": 1166799
+    "sha256": "e2aa42eb2be59ff52d98302b893e2d8b93cf20c80c4c00aace4893f1365af093",
+    "bytes": 1219690
   },
   "revoked": [],
   "signature": {
