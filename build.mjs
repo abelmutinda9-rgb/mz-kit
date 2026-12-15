@@ -6,6 +6,7 @@ import { resolve } from "node:path";
 const meta = JSON.parse(readFileSync("sources.json", "utf8"));
 mkdirSync("dist/plugins", { recursive: true });
 const alias = {
+  axios: resolve("shims/axios.cjs"),
   "node:crypto": resolve("shims/crypto-global.js"), crypto: resolve("shims/crypto-global.js"),
   "node:vm": resolve("shims/vm.js"), vm: resolve("shims/vm.js"),
   "node:buffer": resolve("shims/buffer-global.js"), buffer: resolve("shims/buffer-global.js"), stream: "stream-browserify", "node:stream": "stream-browserify",

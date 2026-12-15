@@ -311,6 +311,50 @@
       "enabled": true,
       "priority": 50,
       "wave": 1
+    },
+    {
+      "id": "castletv",
+      "name": "CastleTV",
+      "kinds": [
+        "movie",
+        "tv"
+      ],
+      "enabled": true,
+      "priority": 74,
+      "wave": 2
+    },
+    {
+      "id": "dahmermovies",
+      "name": "DahmerMovies",
+      "kinds": [
+        "movie",
+        "tv"
+      ],
+      "enabled": true,
+      "priority": 58,
+      "wave": 2
+    },
+    {
+      "id": "netmirror",
+      "name": "NetMirror",
+      "kinds": [
+        "movie",
+        "tv"
+      ],
+      "enabled": true,
+      "priority": 62,
+      "wave": 2
+    },
+    {
+      "id": "streamflix",
+      "name": "StreamFlix",
+      "kinds": [
+        "movie",
+        "tv"
+      ],
+      "enabled": true,
+      "priority": 56,
+      "wave": 2
     }
   ],
   "revoked": []

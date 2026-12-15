@@ -108,3 +108,7 @@ Three plugins came from EasyProxy (MIT). The EasyProxy server itself lives in `s
   - `MZ.call("hosts", "proxy", [url, headers, { mpd, clearkey }])` -> a link through your EasyProxy server (null when none is set)
 
 Optional server: pass `easyproxy: { url, password }` in the host object of `MZ.configure`, or set `config.easyproxy` in `sources.json`. Sources fall back to it when Cloudflare, Turnstile or DRM blocks the phone.
+
+## TMDB-Embed-API sources
+
+`castletv`, `netmirror`, `dahmermovies` and `streamflix` come from Inside4ndroid/TMDB-Embed-API (MIT, see `vendor/tmdbembed/LICENSE.md`). Their code is kept as-is under `vendor/tmdbembed/providers/`; `shims/axios.cjs` and `vendor/tmdbembed/utils/` stand in for the Node libraries they expect.
