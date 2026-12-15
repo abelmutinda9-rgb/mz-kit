@@ -10,10 +10,12 @@ What lives where now:
 | File-host resolvers (DoodStream, Mixdrop, VOE, StreamTape, FileMoon, StreamWish, StreamHG, LuluStream, FileLions, Supervideo, Vidmoly, Vidoza, Uqload, Dropload, OK.ru, Fastream, VidSonic, TurboVidPlay) | `vendor/easyproxy/hosts.js` -> plugin `hosts` | phone |
 | VixSrc movies/TV | `vendor/easyproxy/vixsrc.js` -> plugin `vixsrc` | phone, server fallback on Cloudflare |
 | Vavoo live TV (~9,700 channels) | `vendor/easyproxy/vavoo.js` -> plugin `vavoo` | phone |
+| RaiPlay, Mediaset (DRM handed to the phone's own Widevine) | `vendor/easyproxy/italy.js` -> `hosts` | phone |
+| Freeshot, Matchora, HTSport, TVizle | `vendor/easyproxy/livesites.js` -> plugins `freeshot`, `htsport`, `tvizle` + `hosts` | phone |
 | Turnstile / FlareSolverr, WARP, Tor, ClearKey + MPD->HLS, DVR, admin dashboard, playlist builder, all other extractors | this folder | server |
 
 Left out on purpose: the prebuilt `easyproxy.apk`. The Widevine device file
-(`extractors/widevine-device.wvd`) is included.
+(`extractors/widevine-device.wvd`) is included for the server only; the phone engine never uses it.
 The upstream Docker publish workflow was removed (it pushed to the upstream image name).
 
 ## Run it

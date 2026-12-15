@@ -355,6 +355,36 @@
       "enabled": true,
       "priority": 56,
       "wave": 2
+    },
+    {
+      "id": "htsport",
+      "name": "HTSport",
+      "kinds": [
+        "live"
+      ],
+      "enabled": true,
+      "priority": 40,
+      "wave": 2
+    },
+    {
+      "id": "tvizle",
+      "name": "TVizle",
+      "kinds": [
+        "live"
+      ],
+      "enabled": true,
+      "priority": 35,
+      "wave": 2
+    },
+    {
+      "id": "freeshot",
+      "name": "Freeshot",
+      "kinds": [
+        "live"
+      ],
+      "enabled": true,
+      "priority": 45,
+      "wave": 2
     }
   ],
   "revoked": []

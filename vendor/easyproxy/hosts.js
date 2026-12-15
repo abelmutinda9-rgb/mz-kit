@@ -1,5 +1,7 @@
 // File-host resolvers ported from EasyProxy extractors/ (MIT).
 // resolveHost(embedUrl) -> [{ url, type, quality, headers }] or [] when the host is not known.
+import { raiplay, mediaset } from "./italy.js";
+import { freeshot, matchora, htsport, tvizle } from "./livesites.js";
 import { UA, req, get, isChallenge, withUnpacked, firstMatch, abs, origin, typeOf, viaServer } from "./common.js";
 import { streamwish as mozStreamwish } from "../mozzai/extractors.js";
 
@@ -218,6 +220,8 @@ function voeDecode(raw) {
 
 // Host name -> resolver. Mirrors of the same platform share one resolver.
 const HOSTS = [
+  [/freeshot\.live|wideiptv\.top|popcdn\.day/i, "freeshot"], [/matchora\./i, "matchora"], [/(^|\.)htsport\./i, "htsport"], [/(^|\.)tvizle\./i, "tvizle"],
+  [/(^|\.)raiplay\.it$|^mediapolisvod\.rai\.it$/i, "raiplay"], [/(^|\.)(mediasetinfinity\.mediaset\.it|wittytv\.it)$/i, "mediaset"],
   [/supervideo|serversicuro/i, "supervideo"], [/filelions|vidhide|dlions|alions|kinoger|mivalyo|vidhidepro|vidhidevip|callistanise/i, "filelions"],
   [/lulustream|luluvdo|lulu\.st|cdn1\.site/i, "lulustream"], [/ok\.ru|odnoklassniki/i, "okru"], [/streamtape|stape|tapecontent|strtape|streamta\.pe/i, "streamtape"],
   [/vidmoly/i, "vidmoly"], [/filemoon|bysejikuar|moonmov|kerapoxy|smdfs/i, "filemoon"], [/dhcplay|vibuxer|streamhg|hanerix|haxloppd|kravaxxa|davioad/i, "streamhg"],
@@ -228,6 +232,10 @@ const HOSTS = [
 ];
 export const hostOf = (url) => { let h = ""; try { h = new URL(url).hostname; } catch (_) { return null; } const e = HOSTS.find(([re]) => re.test(h)); return e ? e[1] : null; };
 export const knownHosts = () => [...new Set(HOSTS.map((h) => h[1]))];
+
+R.raiplay = raiplay; R.mediaset = mediaset;
+R.freeshot = freeshot; R.matchora = (u) => matchora(u); R.tvizle = tvizle;
+R.htsport = (u) => htsport(u, (f) => (hostOf(f) && hostOf(f) !== "htsport" ? resolveHost(f, { server: false }) : null));
 
 export async function resolveHost(url, { server = true, host } = {}) {
   const id = (host && R[host] ? host : null) || hostOf(url);
