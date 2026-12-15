@@ -22,8 +22,8 @@
     return Promise.reject(new Error("no native bridge"));
   };
 
-  const b64ToBytes = (b64) => { const s = atob(b64 || ""); const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
-  const bytesToB64 = (u8) => { let s = ""; const C = 0x8000; for (let i = 0; i < u8.length; i += C) s += String.fromCharCode.apply(null, u8.subarray(i, i + C)); return btoa(s); };
+  const b64ToBytes = globalThis.__mzB64ToBytes || ((b64) => { const s = atob(b64 || ""); const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; });
+  const bytesToB64 = globalThis.__mzBytesToB64 || ((u8) => { let s = ""; const C = 0x8000; for (let i = 0; i < u8.length; i += C) s += String.fromCharCode.apply(null, u8.subarray(i, i + C)); return btoa(s); });
 
   class MZHeaders {
     constructor(init) {
@@ -141,86 +141,429 @@
       } catch (e) { return { ok: false, error: String((e && e.message) || e), streams: [] }; }
     },
   };
-  // ---- engine-level helpers any app can call -------------------------------
-  const cfg = { race: { providerTimeoutMs: 6000, graceAfterFirstMs: 2500, hardDeadlineMs: 9000 }, meta: {} };
+  // =========================================================================
+  // Engine API v2. Everything below is the same for every app (Kotlin,
+  // Flutter, web): apps download this file, call these functions, and play
+  // the links they get back. v1 calls (run, call, resolve, channels, events,
+  // resolveChannel, list) keep working unchanged.
+  // =========================================================================
+  MZ.apiVersion = 2;
+  MZ.version = 2;
+  const cfg = {
+    race: { providerTimeoutMs: 6000, graceAfterFirstMs: 2500, hardDeadlineMs: 9000, validateTimeoutMs: 3500, cacheMinutes: 180, liveCacheMinutes: 2, channelListHours: 6, validate: true, learn: true },
+    meta: {}, host: { browser: null, wasm: null }, engine: { version: 0, updated: null },
+  };
   MZ.__reply = (id, json) => {
     const p = pending[id]; if (!p) return; delete pending[id];
     try { p.resolve(typeof json === "string" ? JSON.parse(json) : json); } catch (e) { p.reject(e); }
   };
-  // Apps pass the downloaded manifest so the engine knows priorities/timeouts.
-  MZ.configure = (manifest) => {
-    if (!manifest) return;
-    if (manifest.race) Object.assign(cfg.race, manifest.race);
-    (manifest.plugins || []).forEach((p) => { cfg.meta[p.id] = p; });
+  // The app passes the downloaded manifest (priorities, on/off switches,
+  // timeouts) and, optionally, what the host can do: { browser, wasm }.
+  MZ.configure = (manifest, host) => {
+    if (manifest) {
+      if (manifest.race) Object.assign(cfg.race, manifest.race);
+      (manifest.plugins || []).forEach((p) => { cfg.meta[p.id] = p; });
+      cfg.engine = { version: manifest.engineVersion || (manifest.prelude && manifest.prelude.version) || 0, updated: manifest.updated || null };
+      if (manifest.config) cfg.config = manifest.config;
+    }
+    if (host) Object.assign(cfg.host, host);
+    return MZ.info();
   };
+  MZ.setHost = (host) => { Object.assign(cfg.host, host || {}); return MZ.capabilities(); };
+  MZ.capabilities = () => ({
+    apiVersion: MZ.apiVersion,
+    wasm: cfg.host.wasm != null ? !!cfg.host.wasm : typeof globalThis.WebAssembly === "object",
+    browser: cfg.host.browser != null ? !!cfg.host.browser : !!(globalThis.flutter_inappwebview || globalThis.CoreAndroid || globalThis.document),
+    subtle: !!(globalThis.crypto && globalThis.crypto.subtle),
+  });
+  const needsMet = (id) => {
+    const need = (cfg.meta[id] && cfg.meta[id].needs) || (plugins[id] && plugins[id].needs) || [];
+    const cap = MZ.capabilities();
+    return need.every((n) => cap[n]);
+  };
+  MZ.info = () => ({ apiVersion: MZ.apiVersion, engine: cfg.engine, capabilities: MZ.capabilities(), sources: MZ.list() });
+
   // Hidden-browser link sniffer provided by the app (optional).
   MZ.sniff = (opts) => native("mzSniff", opts).then((r) => (r && r.url) || null).catch(() => null);
+  // Fire-and-forget events to the app (new backup link found, etc).
+  const emit = (type, data) => { try { const p = native("mzEvent", { type, data }); p && p.catch && p.catch(() => {}); } catch (_) {} };
   const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
-  const prio = (id) => (cfg.meta[id] && cfg.meta[id].priority) || 0;
-  const ids = (kind) => Object.keys(plugins)
-    .filter((id) => (plugins[id].kinds || []).includes(kind) && (cfg.meta[id] ? cfg.meta[id].enabled !== false : true))
-    .sort((a, b) => prio(b) - prio(a));
-  // One call that races every source of req.kind ("movie" | "tv" | "anime" | "live")
-  // and returns all working links, best first. Apps can still race themselves via MZ.run.
-  MZ.resolve = (req, opts = {}) => new Promise((done) => {
-    const r = Object.assign({}, cfg.race, opts);
-    const list = (opts.only || ids(req.kind)).filter((id) => plugins[id]);
-    const results = []; const seen = new Set(); let left = list.length; let finished = false; let graceTimer = null; let hard = null;
+
+  // ---- per-phone learning: speed + reliability of every source ------------
+  const stats = {}; let statsLoaded = false; let statsDirty = null;
+  const loadStats = async () => { if (statsLoaded) return; statsLoaded = true; try { const s = await MZ.storage.get("mz:stats"); if (s) Object.assign(stats, JSON.parse(s)); } catch (_) {} };
+  const saveStats = () => { if (statsDirty) return; statsDirty = setTimeout(() => { statsDirty = null; MZ.storage.set("mz:stats", JSON.stringify(stats)).catch(() => {}); }, 1500); };
+  const stat = (id) => (stats[id] = stats[id] || { ok: 0, fail: 0, ms: 0, played: 0, broken: 0, notes: {} });
+  const record = (id, ok, ms) => {
+    const s = stat(id); if (ok) { s.ok++; s.ms = s.ms ? Math.round(s.ms * 0.7 + ms * 0.3) : ms; } else s.fail++;
+    // keep recent behaviour weighted: decay old counts
+    if (s.ok + s.fail > 60) { s.ok = Math.round(s.ok / 2); s.fail = Math.round(s.fail / 2); }
+    s.last = Date.now(); saveStats();
+  };
+  // Sources call this to count things (e.g. MovieBox "clip" vs "full").
+  MZ.note = (id, key, n = 1) => { const s = stat(id); s.notes[key] = (s.notes[key] || 0) + n; saveStats(); };
+  // Apps call this when a link fails or works in the player.
+  MZ.report = (source, outcome, url) => {
+    const s = stat(source); if (outcome === "played") s.played++; else { s.broken++; s.fail++; }
+    if (url && outcome !== "played") badUrls.add(url);
+    saveStats(); return true;
+  };
+  MZ.stats = async () => { await loadStats(); return JSON.parse(JSON.stringify(stats)); };
+  MZ.resetStats = async () => { Object.keys(stats).forEach((k) => delete stats[k]); await MZ.storage.remove("mz:stats"); return true; };
+  const basePrio = (id) => (cfg.meta[id] && cfg.meta[id].priority) || (plugins[id] && plugins[id].priority) || 0;
+  // priority from the manifest, adjusted by how this phone has actually done
+  const score = (id) => {
+    if (!cfg.race.learn) return basePrio(id);
+    const s = stats[id]; if (!s || s.ok + s.fail < 3) return basePrio(id);
+    const rel = (s.ok + s.played) / (s.ok + s.fail + s.played + s.broken + 1);
+    const speed = s.ms ? Math.max(0, 1 - s.ms / 8000) : 0.5;
+    return basePrio(id) * 0.5 + rel * 35 + speed * 15;
+  };
+  const prio = basePrio;
+  const enabled = (id) => (cfg.meta[id] ? cfg.meta[id].enabled !== false : true);
+  const ids = (kind, opts = {}) => Object.keys(plugins)
+    .filter((id) => (plugins[id].kinds || []).includes(kind) && enabled(id) && (opts.all || needsMet(id)))
+    .sort((a, b) => score(b) - score(a));
+
+  // ---- link checks: read only the playlist or the first bytes -------------
+  const badUrls = new Set();
+  const isPlaceholder = (s) => {
+    const u = String(s.url || "");
+    if (/aoneroom\.com\/other\//i.test(u)) return "moviebox-clip";
+    if (s.size && Number(s.size) === 824720) return "moviebox-clip";
+    if (s.duration && s.expectDuration && Number(s.duration) < Number(s.expectDuration) * 0.5) return "too-short";
+    return null;
+  };
+  MZ.validate = async (s, opts = {}) => {
+    if (!s || !s.url) return { ok: false, why: "no url" };
+    if (badUrls.has(s.url)) return { ok: false, why: "reported broken" };
+    const ph = isPlaceholder(s); if (ph) return { ok: false, why: ph };
+    if (s.type === "dash" || /\.mpd(\?|$)/i.test(s.url)) return { ok: true, why: "dash (not probed)" };
+    const headers = Object.assign({}, s.headers || {});
+    const ms = opts.timeoutMs || cfg.race.validateTimeoutMs;
+    try {
+      if (s.type === "hls" || /\.m3u8/i.test(s.url)) {
+        const r = await fetch(s.url, { headers, timeout: ms });
+        if (r.status >= 400) return { ok: false, why: "HTTP " + r.status };
+        const t = (await r.text()).trimStart();
+        if (!t.startsWith("#EXTM3U")) return { ok: false, why: "not a playlist" };
+        if (!/#EXT-X-STREAM-INF|#EXTINF/i.test(t)) return { ok: false, why: "empty playlist" };
+        return { ok: true, why: "playlist" };
+      }
+      headers.Range = "bytes=0-2047";
+      const r = await fetch(s.url, { headers, timeout: ms });
+      if (r.status !== 200 && r.status !== 206) return { ok: false, why: "HTTP " + r.status };
+      const ct = (r.headers.get("content-type") || "").toLowerCase();
+      if (/text\/html|application\/json/.test(ct)) return { ok: false, why: "not media (" + ct + ")" };
+      const range = r.headers.get("content-range"); const total = range ? Number(range.split("/")[1]) : Number(r.headers.get("content-length") || 0);
+      if (total && total === 824720) return { ok: false, why: "moviebox-clip" };
+      return { ok: true, why: "media", bytes: total || null };
+    } catch (e) { return { ok: false, why: String(e.message || e) }; }
+  };
+
+  // ---- link cache (memory + phone storage) ---------------------------------
+  const memCache = new Map();
+  const reqKey = (req) => [req.kind, req.tmdbId || req.anilistId || req.title || "", req.season || "", req.episode || "", req.channelKey || req.channelId || "", req.matchId || ""].join(":");
+  const cacheGet = async (key) => {
+    const now = Date.now(); let e = memCache.get(key);
+    if (!e) { try { const raw = await MZ.storage.get("mz:c:" + key); if (raw) e = JSON.parse(raw); } catch (_) {} }
+    if (!e || e.exp < now) return null;
+    e.streams = (e.streams || []).filter((s) => !badUrls.has(s.url)); return e.streams.length ? e : null;
+  };
+  const cachePut = (key, streams, minutes) => {
+    if (!streams.length) return; const e = { exp: Date.now() + minutes * 60000, streams };
+    memCache.set(key, e); if (memCache.size > 300) memCache.delete(memCache.keys().next().value);
+    MZ.storage.set("mz:c:" + key, JSON.stringify(e)).catch(() => {});
+  };
+  MZ.clearCache = async (req) => { if (req) { const k = reqKey(req); memCache.delete(k); await MZ.storage.remove("mz:c:" + k); } else memCache.clear(); return true; };
+
+  // ---- the race --------------------------------------------------------------
+  // jobs: [{ id, run: () => Promise<{streams}> }]. Calls onStream for every
+  // checked link as it arrives; resolves `first` on the first good one and
+  // `all` when done (grace period after first, or hard deadline).
+  const sessions = new Map(); let sessionSeq = 0;
+  function race(jobs, r, opts = {}) {
+    const session = { id: String(++sessionSeq), streams: [], done: false };
+    sessions.set(session.id, session); if (sessions.size > 50) sessions.delete(sessions.keys().next().value);
+    let firstResolve; const first = new Promise((res) => (firstResolve = res));
+    let allResolve; const all = new Promise((res) => (allResolve = res));
+    const seen = new Set(); let left = jobs.length, grace = null, checking = 0;
     const finish = () => {
-      if (finished) return; finished = true; clearTimeout(hard); clearTimeout(graceTimer);
-      results.sort((a, b) => b.priority - a.priority);
-      done({ ok: results.length > 0, streams: results });
+      if (session.done) return; session.done = true; clearTimeout(hard); clearTimeout(grace);
+      session.streams.sort((a, b) => (b.checked === true) - (a.checked === true) || b.score - a.score);
+      firstResolve(session.streams[0] || null); allResolve(session.streams);
+      emit("done", { session: session.id, count: session.streams.length });
     };
-    if (!left) return finish();
-    hard = setTimeout(finish, r.hardDeadlineMs);
-    list.forEach((id) => {
-      withTimeout(MZ.run(id, req), r.providerTimeoutMs).then((res) => {
-        (res.streams || []).forEach((s) => {
-          if (seen.has(s.url)) return; seen.add(s.url);
-          results.push(Object.assign({ source: id, priority: prio(id) }, s));
+    const hard = setTimeout(finish, r.hardDeadlineMs);
+    const maybeDone = () => { if (left === 0 && checking === 0) finish(); };
+    const accept = (s) => {
+      if (session.done) return;
+      session.streams.push(s);
+      if (session.streams.length === 1 || s.checked) firstResolve(s);
+      if (opts.onStream) { try { opts.onStream(s); } catch (_) {} }
+      emit("stream", { session: session.id, stream: s });
+      if (!grace) grace = setTimeout(finish, r.graceAfterFirstMs);
+    };
+    if (!left) finish();
+    jobs.forEach((job) => {
+      const t0 = Date.now();
+      withTimeout(job.run(), job.timeoutMs || r.providerTimeoutMs).then((res) => {
+        const list = (res && res.streams) || [];
+        record(job.id, list.length > 0, Date.now() - t0);
+        list.forEach((s) => {
+          if (seen.has(s.url) || badUrls.has(s.url)) return; seen.add(s.url);
+          const item = Object.assign({ source: job.id, priority: prio(job.id), score: score(job.id), ms: Date.now() - t0 }, s);
+          if (isPlaceholder(item)) { MZ.note(job.id, "placeholder"); return; }
+          if (r.validate === false) return accept(item);
+          checking++;
+          MZ.validate(item).then((v) => {
+            item.checked = v.ok; item.check = v.why;
+            if (v.ok) accept(item); else MZ.note(job.id, "badlink");
+          }).finally(() => { checking--; maybeDone(); });
         });
-      }).catch(() => {}).finally(() => {
-        left--;
-        if (left === 0) return finish();
-        if (results.length && !graceTimer && !finished) graceTimer = setTimeout(finish, r.graceAfterFirstMs);
-      });
+      }).catch(() => record(job.id, false, Date.now() - t0)).finally(() => { left--; maybeDone(); });
     });
-  });
-  const norm = (n) => String(n || "").toLowerCase().replace(/\b(hd|fhd|uhd|4k|sd|\d{3,4}p)\b/g, "").replace(/[^a-z0-9]+/g, " ").trim();
-  // Every live channel from every live source, merged by name; each entry keeps
-  // all its sources so MZ.resolveChannel can race them.
-  MZ.channels = async () => {
-    const per = await Promise.allSettled(ids("live").filter((id) => plugins[id].channels)
-      .map(async (id) => ({ id, list: await withTimeout(plugins[id].channels(), 25000) })));
-    const map = new Map();
+    return { session, first, all };
+  }
+  const pluginJobs = (req, list) => list.filter((id) => plugins[id]).map((id) => ({ id, run: () => MZ.run(id, req), timeoutMs: (cfg.meta[id] && cfg.meta[id].timeoutMs) || undefined }));
+
+  // Every working link for a movie / episode / anime episode, best first.
+  MZ.resolve = async (req, opts = {}) => {
+    await loadStats();
+    const r = Object.assign({}, cfg.race, opts); const key = reqKey(req);
+    if (!opts.noCache) { const c = await cacheGet(key); if (c) return { ok: true, streams: c.streams, cached: true }; }
+    const { all, session } = race(pluginJobs(req, opts.only || ids(req.kind, opts)), r, opts);
+    const streams = await all;
+    cachePut(key, streams, req.kind === "live" ? r.liveCacheMinutes : r.cacheMinutes);
+    return { ok: streams.length > 0, streams, session: session.id };
+  };
+  // Returns as soon as ONE checked link is ready; the rest keep arriving as
+  // backups (MZ.backups(session) or "stream" events to the app).
+  MZ.resolveFirst = async (req, opts = {}) => {
+    await loadStats();
+    const r = Object.assign({}, cfg.race, opts); const key = reqKey(req);
+    if (!opts.noCache) { const c = await cacheGet(key); if (c) return { ok: true, stream: c.streams[0], backups: c.streams.slice(1), cached: true }; }
+    const { first, all, session } = race(pluginJobs(req, opts.only || ids(req.kind, opts)), r, opts);
+    all.then((streams) => cachePut(key, streams, req.kind === "live" ? r.liveCacheMinutes : r.cacheMinutes));
+    const stream = await first;
+    return { ok: !!stream, stream, session: session.id, backups: session.streams.filter((s) => s !== stream) };
+  };
+  MZ.backups = (sessionId) => { const s = sessions.get(String(sessionId)); return s ? { done: s.done, streams: s.streams } : { done: true, streams: [] }; };
+  // Start finding links before the user taps Play (details page opened,
+  // poster focused on TV, next episode, Continue Watching). Cheap to call often.
+  const prefetching = new Map();
+  MZ.prefetch = (reqs, opts = {}) => {
+    (Array.isArray(reqs) ? reqs : [reqs]).forEach((req) => {
+      const key = reqKey(req); if (prefetching.has(key)) return;
+      const p = (req.kind === "live" && req.channel ? MZ.resolveChannel(req.channel, opts) : MZ.resolve(req, opts)).catch(() => null).finally(() => setTimeout(() => prefetching.delete(key), 30000));
+      prefetching.set(key, p);
+    });
+    return { started: true, pending: prefetching.size };
+  };
+
+  // ===================== LIVE TV =============================================
+  const COUNTRY_CODES = { usa: "US", us: "US", uk: "GB", gb: "GB", de: "DE", ger: "DE", fr: "FR", es: "ES", spain: "ES", it: "IT", italy: "IT", nl: "NL", pt: "PT", br: "BR", ca: "CA", au: "AU", nz: "NZ", ie: "IE", tr: "TR", turkey: "TR", pl: "PL", ro: "RO", bg: "BG", hr: "HR", rs: "RS", serbia: "RS", croatia: "HR", bih: "BA", se: "SE", dk: "DK", denmark: "DK", no: "NO", fi: "FI", gr: "GR", greece: "GR", ru: "RU", ar: "AR", mx: "MX", in: "IN", pk: "PK", za: "ZA", ke: "KE", ng: "NG", uae: "AE", ae: "AE", qa: "QA", sa: "SA", israel: "IL", il: "IL", at: "AT", ch: "CH", be: "BE", al: "AL", my: "MY", ph: "PH", latam: "LATAM", arabia: "ARAB" };
+  const GROUP_COUNTRIES = { germany: "DE", turkey: "TR", arabia: "ARAB", france: "FR", "france sport": "FR", albania: "AL", "united kingdom": "GB", poland: "PL", italy: "IT", balkans: "BALKANS", russia: "RU", spain: "ES", romania: "RO", portugal: "PT", netherlands: "NL", bulgaria: "BG", croatia: "HR" };
+  const CATS = [
+    ["adult", /(^|\b)(18\+|xxx|adult|playboy|hustler|brazzers|penthouse|dorcel|vivid|redlight|private tv|blue hustler|venus|erox|babes|hot ?club|pink ?x)(\b|$)/i],
+    ["kids", /kid|cartoon|nick|disney|boomerang|baby ?tv|duck ?tv|junior|toon|pbs kids|kika|cartoonito|jim ?jam|spacetoon|minimax|da vinci|gulli|tiji|piwi|super rtl|teen ?nick|universal kids/i],
+    ["sports", /sport|spor\b|espn|bein|dazn|tnt sports|supersport|eleven|arena|nba|nfl|nhl|mlb|golf|tennis|\bf1\b|motor|racing|fight|ufc|wwe|premier league|laliga|bundesliga|serie a|cricket|astro|setanta|willow|sportsnet|tsn|movistar (liga|depor)|ziggo|viaplay|eurosport|polsat sport|nova sport|digi sport|alkass|abu dhabi sports|ssc|ad sports|rally|racing|match!|sky sport|canal\+ sport|rmc sport|fox sports|acc network|big ten|sec network|tyc|tudn|gol\b|ptv sports/i],
+    ["news", /news|cnn|bbc world|msnbc|cnbc|bloomberg|al ?jazeera|euronews|france 24|dw\b|rt\b|nhk world|sky tg|tg ?24|24 ?h|noticias|nachrichten|haber|info\b|n-tv|welt|lci|bfm|cnews|franceinfo|i24/i],
+    ["movies", /movie|cinema|film|kino|cine|hbo|cinemax|showtime|starz|paramount|mgm|tcm|amc|sky cinema|sony max|zee cinema|star movies|action|thriller|blockbuster|filmbox/i],
+    ["documentary", /discovery|nat ?geo|national geographic|history|docu|wild|nature|planet|animal|science|investigation|crime|viasat (explore|history|nature)|ahc|smithsonian|curiosity/i],
+    ["music", /music|mtv|hits|vh1|\bfm\b|radio|jazz|vevo|trace|kiss|club|dance|country music|clubbing/i],
+    ["religion", /church|gospel|christ|islam|quran|god|catholic|faith|bible|tbn|daystar|sunnah|makkah|madinah|ewtn|hope|praise|glory|ministr|jesus|prayer|loveworld|3abn|sat ?7|emmanuel/i],
+    ["shopping", /shop|qvc|hsn|teleshop/i],
+    ["weather", /weather|meteo/i],
+  ];
+  const categoryOf = (name, group) => { const t = name + " " + (group || ""); for (const [c, re] of CATS) if (re.test(t)) return c; return "entertainment"; };
+  const cleanName = (n) => String(n || "")
+    .replace(/\s*\((?:\d+|backup[^)]*|live during events only)\)\s*/gi, " ")
+    .replace(/\[[^\]]*\]/g, " ")
+    .replace(/^\s*(?:4k|uhd|fhd|hd|sd)?\s*[a-z]{2,3}\s*[:|]\s*/i, "")
+    .replace(/\bB\*\*N\b/gi, "BEIN")
+    .replace(/\b(hevc|raw|h265|h264|backup|\+1)\b/gi, " ")
+    .replace(/\b(uhd|fhd|hd\+?|sd|4k|1080p|720p|540p|50fps)\b/gi, " ")
+    .replace(/\s+/g, " ").trim();
+  const splitCountry = (name) => {
+    const m = name.match(/\s+\(?([A-Za-z]{2,7})\)?$/);
+    if (m && COUNTRY_CODES[m[1].toLowerCase()] && !/^(tv|one|two|max|plus|news|live|hd|mix|action|kids)$/i.test(m[1])) return { base: name.slice(0, m.index).trim(), cc: COUNTRY_CODES[m[1].toLowerCase()] };
+    return { base: name, cc: null };
+  };
+  const nkey = (n) => n.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/&/g, "and").replace(/[^a-z0-9]+/g, " ").trim();
+  let channelCache = null; let channelLoading = null;
+  async function loadChannels(refresh) {
+    const hours = cfg.race.channelListHours;
+    if (!refresh && channelCache && channelCache.exp > Date.now()) return channelCache.list;
+    if (!refresh && !channelCache) { try { const raw = await MZ.storage.get("mz:channels"); if (raw) { const c = JSON.parse(raw); if (c.exp > Date.now()) { channelCache = c; return c.list; } } } catch (_) {} }
+    if (channelLoading) return channelLoading;
+    channelLoading = (async () => {
+      const per = await Promise.allSettled(ids("live", { all: true }).filter((id) => plugins[id].channels)
+        .map(async (id) => ({ id, list: await withTimeout(plugins[id].channels(), 30000) })));
+      const map = new Map();
+      per.forEach((p) => {
+        if (p.status !== "fulfilled") return;
+        (p.value.list || []).forEach((c) => {
+          if (c.event) return; // one-off games live under MZ.matches
+          const raw = String(c.name || "").trim(); if (!raw) return;
+          const cleaned = cleanName(raw); const { base, cc } = splitCountry(cleaned);
+          const country = c.country || cc || GROUP_COUNTRIES[String(c.group || "").toLowerCase()] || null;
+          const key = nkey(base) + "|" + (country || "");
+          let e = map.get(key);
+          if (!e) map.set(key, (e = { key, name: base || cleaned, country, countryName: c.countryName || null, category: c.category || categoryOf(base, c.group), adult: false, logo: c.logo || null, sources: [] }));
+          if (!e.logo && c.logo) e.logo = c.logo;
+          if (!e.countryName && c.countryName) e.countryName = c.countryName;
+          e.sources.push({ source: p.value.id, channelId: c.id, name: raw, group: c.group || null });
+        });
+      });
+      // channels with no country fold into the single same-named channel that has one
+      const byName = new Map();
+      for (const e of map.values()) { const n = e.key.split("|")[0]; (byName.get(n) || byName.set(n, []).get(n)).push(e); }
+      for (const list of byName.values()) {
+        const none = list.find((e) => !e.country); const withC = list.filter((e) => e.country);
+        if (none && withC.length === 1) { withC[0].sources.push(...none.sources); if (!withC[0].logo) withC[0].logo = none.logo; map.delete(none.key); }
+      }
+      const list = Array.from(map.values()).map((e) => {
+        e.adult = e.category === "adult"; e.sourceCount = e.sources.length;
+        e.sources.sort((a, b) => score(b.source) - score(a.source)); return e;
+      }).sort((a, b) => b.sourceCount - a.sourceCount || a.name.localeCompare(b.name));
+      channelCache = { exp: Date.now() + hours * 3600000, list };
+      MZ.storage.set("mz:channels", JSON.stringify(channelCache)).catch(() => {});
+      return list;
+    })().finally(() => { channelLoading = null; });
+    return channelLoading;
+  }
+  // Merged channel list. opts: { country, category, q, adult (default false), source, limit, offset, refresh }
+  MZ.channels = async (opts = {}) => {
+    let list = await loadChannels(opts.refresh);
+    if (!opts.adult) list = list.filter((c) => !c.adult);
+    if (opts.country) { const cc = String(opts.country).toUpperCase(); list = list.filter((c) => c.country === cc); }
+    if (opts.category) list = list.filter((c) => c.category === opts.category);
+    if (opts.source) list = list.filter((c) => c.sources.some((s) => s.source === opts.source));
+    if (opts.q) {
+      const q = nkey(String(opts.q)); const words = q.split(" ").filter(Boolean);
+      list = list.map((c) => { const n = nkey(c.name); const sc = n === q ? 3 : n.startsWith(q) ? 2 : words.every((w) => n.includes(w)) ? 1 : 0; return [sc, c]; })
+        .filter(([s]) => s > 0).sort((a, b) => b[0] - a[0] || b[1].sourceCount - a[1].sourceCount).map(([, c]) => c);
+    }
+    if (opts.offset || opts.limit) list = list.slice(opts.offset || 0, (opts.offset || 0) + (opts.limit || list.length));
+    return list;
+  };
+  MZ.searchChannels = (q, opts = {}) => MZ.channels(Object.assign({}, opts, { q }));
+  // Countries and categories with counts, for building the channel browser.
+  MZ.channelFilters = async (opts = {}) => {
+    const list = (await loadChannels(opts.refresh)).filter((c) => opts.adult || !c.adult);
+    const countries = {}, categories = {};
+    list.forEach((c) => { const k = c.country || "INTL"; countries[k] = countries[k] || { code: k, name: c.countryName || null, count: 0 }; countries[k].count++; if (!countries[k].name && c.countryName) countries[k].name = c.countryName; categories[c.category] = (categories[c.category] || 0) + 1; });
+    return { total: list.length, countries: Object.values(countries).sort((a, b) => b.count - a.count), categories };
+  };
+  MZ.channel = async (key) => (await loadChannels()).find((c) => c.key === key) || null;
+  // Now/next guide for a channel, when one of its sources has it.
+  MZ.guide = async (channel) => {
+    const ch = typeof channel === "string" ? await MZ.channel(channel) : channel; if (!ch) return null;
+    for (const s of ch.sources) { const p = plugins[s.source]; if (p && p.guide) { try { const g = await p.guide(s.channelId); if (g && g.length) return g; } catch (_) {} } }
+    return null;
+  };
+  // Every source of one channel raced; first checked stream wins, rest are backups.
+  MZ.resolveChannel = async (channel, opts = {}) => {
+    await loadStats();
+    const ch = typeof channel === "string" ? await MZ.channel(channel) : channel;
+    if (!ch) return { ok: false, streams: [], error: "unknown channel" };
+    const r = Object.assign({}, cfg.race, { providerTimeoutMs: cfg.race.providerTimeoutMs * 2, hardDeadlineMs: cfg.race.hardDeadlineMs + 4000 }, opts);
+    const key = "live:" + (ch.key || ch.name);
+    if (!opts.noCache) { const c = await cacheGet(key); if (c) return { ok: true, stream: c.streams[0], streams: c.streams, cached: true }; }
+    const jobs = (ch.sources || []).filter((s) => plugins[s.source] && enabled(s.source) && needsMet(s.source))
+      .map((s) => ({ id: s.source, run: () => MZ.run(s.source, { kind: "live", channelId: s.channelId }) }));
+    const { first, all, session } = race(jobs, r, opts);
+    all.then((streams) => cachePut(key, streams, r.liveCacheMinutes));
+    if (opts.first) { const stream = await first; return { ok: !!stream, stream, session: session.id, streams: session.streams }; }
+    const streams = await all;
+    return { ok: streams.length > 0, stream: streams[0] || null, streams, session: session.id };
+  };
+
+  // ===================== LIVE SPORTS =========================================
+  const teamKey = (n) => nkey(String(n || "").replace(/\b(fc|cf|sc|afc|ac|cd|ud|sk|fk|club|de|the|united|city)\b/gi, " ")).replace(/\s+/g, " ").trim();
+  const splitTeams = (title) => {
+    const t = String(title || "").replace(/^[^\p{L}\p{N}]+/u, "");
+    const m = t.match(/^(.+?)\s+(?:vs\.?|v\.?|at|@|-)\s+(.+?)(?:\s*[|(\[].*)?$/i);
+    return m ? { home: m[1].trim(), away: m[2].trim() } : null;
+  };
+  const SPORT = (s) => { s = String(s || "").toLowerCase(); if (/soccer|football(?! am)|⚽/.test(s) && !/american/.test(s)) return "football"; if (/american football|nfl|ncaaf|🏈/.test(s)) return "american-football"; if (/basket|nba|🏀/.test(s)) return "basketball"; if (/hockey|nhl|🏒/.test(s)) return "hockey"; if (/baseball|mlb|⚾/.test(s)) return "baseball"; if (/tennis|🎾/.test(s)) return "tennis"; if (/cricket|🏏/.test(s)) return "cricket"; if (/fight|mma|ufc|box|🥊/.test(s)) return "fighting"; if (/motor|f1|formula|racing|rally|🏎|🏁/.test(s)) return "motorsport"; if (/rugby|🏉/.test(s)) return "rugby"; if (/golf|⛳/.test(s)) return "golf"; if (/dart|🎯/.test(s)) return "darts"; return s || "other"; };
+  // Each live source turns its feed into common match objects via plugin.matches().
+  MZ.matches = async (opts = {}) => {
+    await loadStats();
+    const per = await Promise.allSettled(ids("live", { all: true }).filter((id) => plugins[id].matches)
+      .map(async (id) => ({ id, list: await withTimeout(plugins[id].matches(), 25000) })));
+    const out = [];
+    const findSame = (m) => out.find((o) => {
+      if (m.start && o.start && Math.abs(m.start - o.start) > 3 * 3600000) return false;
+      if (m.home && o.home) { const a = [teamKey(m.home), teamKey(m.away)].sort().join("|"), b = [teamKey(o.home), teamKey(o.away)].sort().join("|"); if (a === b) return true;
+        const ta = teamKey(m.home), tb = teamKey(o.home), ua = teamKey(m.away), ub = teamKey(o.away);
+        return ta && tb && ua && ub && (ta.includes(tb) || tb.includes(ta)) && (ua.includes(ub) || ub.includes(ua)); }
+      return nkey(m.title) === nkey(o.title);
+    });
     per.forEach((p) => {
       if (p.status !== "fulfilled") return;
-      (p.value.list || []).forEach((c) => {
-        const key = norm(c.name);
-        let e = map.get(key);
-        if (!e) map.set(key, (e = { key, name: c.name, group: c.group || null, logo: c.logo || null, sources: [] }));
-        if (!e.logo && c.logo) e.logo = c.logo;
-        e.sources.push({ source: p.value.id, channelId: c.id, group: c.group || null });
+      (p.value.list || []).forEach((m) => {
+        if (!m || !m.title) return;
+        const teams = m.home ? { home: m.home, away: m.away } : splitTeams(m.title) || {};
+        const item = { id: null, title: m.title, home: teams.home || null, away: teams.away || null, homeLogo: m.homeLogo || null, awayLogo: m.awayLogo || null,
+          league: m.league || null, round: m.round || null, sport: SPORT(m.sport || m.title), start: m.start || null, end: m.end || null,
+          status: m.status || null, score: m.score || null, logo: m.logo || null, poster: m.poster || null, streams: [] };
+        const same = findSame(item);
+        const ref = Object.assign({ source: p.value.id }, m.ref);
+        if (same) {
+          same.streams.push(ref);
+          for (const k of ["home", "away", "homeLogo", "awayLogo", "league", "round", "score", "logo", "poster", "end"]) if (!same[k] && item[k]) same[k] = item[k];
+          if (item.status === "live") same.status = "live";
+        } else { item.streams.push(ref); out.push(item); }
       });
     });
-    return Array.from(map.values());
+    const now = Date.now();
+    out.forEach((m, i) => {
+      m.id = nkey((m.home || m.title) + " " + (m.away || "")).replace(/ /g, "-") + "-" + (m.start ? new Date(m.start).toISOString().slice(0, 10) : "x");
+      if (!m.status) m.status = m.start && m.start <= now && (!m.end || m.end > now) ? "live" : m.start && m.start > now ? "upcoming" : m.end && m.end < now ? "finished" : "unknown";
+      if (m.status === "upcoming" && m.start && m.start <= now) m.status = "live";
+      m.sourceCount = m.streams.length;
+    });
+    if (opts.scores !== false && plugins.espn && plugins.espn.scores) {
+      try {
+        const sc = await withTimeout(plugins.espn.scores(), 8000);
+        out.forEach((m) => { if (!m.home) return; const hit = sc.find((s) => { const a = [teamKey(s.home), teamKey(s.away)]; const b = [teamKey(m.home), teamKey(m.away)]; return a.every((x) => b.some((y) => x && y && (x.includes(y) || y.includes(x)))); });
+          if (hit) { m.score = m.score || hit.score; m.clock = hit.clock || null; m.status = hit.status || m.status; m.homeLogo = m.homeLogo || hit.homeLogo; m.awayLogo = m.awayLogo || hit.awayLogo; m.league = m.league || hit.league; } });
+      } catch (_) {}
+    }
+    let list = out;
+    if (opts.sport) list = list.filter((m) => m.sport === opts.sport);
+    if (opts.status) list = list.filter((m) => m.status === opts.status);
+    if (opts.league) { const l = nkey(opts.league); list = list.filter((m) => m.league && nkey(m.league).includes(l)); }
+    if (opts.q) { const q = nkey(opts.q); list = list.filter((m) => nkey(m.title + " " + (m.league || "")).includes(q)); }
+    const order = { live: 0, upcoming: 1, unknown: 2, finished: 3 };
+    return list.sort((a, b) => order[a.status] - order[b.status] || (a.start || 9e15) - (b.start || 9e15));
   };
+  // Grouped view: live now, upcoming, by league.
+  MZ.sports = async (opts = {}) => {
+    const list = await MZ.matches(opts); const leagues = {};
+    list.forEach((m) => { const l = m.league || "Other"; (leagues[l] = leagues[l] || []).push(m); });
+    return { live: list.filter((m) => m.status === "live"), upcoming: list.filter((m) => m.status === "upcoming"), leagues };
+  };
+  // Every stream of one match raced.
+  MZ.resolveMatch = async (match, opts = {}) => {
+    await loadStats();
+    const r = Object.assign({}, cfg.race, { providerTimeoutMs: cfg.race.providerTimeoutMs * 2, hardDeadlineMs: cfg.race.hardDeadlineMs + 4000 }, opts);
+    const jobs = (match.streams || []).filter((s) => plugins[s.source] && enabled(s.source) && needsMet(s.source)).map((s) => ({ id: s.source, run: () => MZ.run(s.source, Object.assign({ kind: "live" }, s)) }));
+    const { first, all, session } = race(jobs, r, opts);
+    if (opts.first) { const stream = await first; return { ok: !!stream, stream, session: session.id, streams: session.streams }; }
+    const streams = await all; return { ok: streams.length > 0, stream: streams[0] || null, streams, session: session.id };
+  };
+  MZ.scores = async (opts) => (plugins.espn && plugins.espn.scores ? plugins.espn.scores(opts) : []);
+  // Raw per-source event feeds (v1).
   MZ.events = async () => {
-    const per = await Promise.allSettled(ids("live").filter((id) => plugins[id].events)
+    const per = await Promise.allSettled(ids("live", { all: true }).filter((id) => plugins[id].events)
       .map(async (id) => ({ source: id, events: await withTimeout(plugins[id].events(), 25000) })));
     return per.filter((p) => p.status === "fulfilled").map((p) => p.value);
   };
-  // Race every source of one merged channel (from MZ.channels).
-  MZ.resolveChannel = async (channel, opts = {}) => {
-    const r = Object.assign({}, cfg.race, opts);
-    const out = await Promise.allSettled((channel.sources || []).map((s) =>
-      withTimeout(MZ.run(s.source, { kind: "live", channelId: s.channelId }), r.providerTimeoutMs * 2)
-        .then((res) => (res.streams || []).map((x) => Object.assign({ source: s.source, priority: prio(s.source) }, x)))));
-    const seen = new Set();
-    const streams = out.filter((o) => o.status === "fulfilled").flatMap((o) => o.value).filter((x) => !seen.has(x.url) && seen.add(x.url)).sort((a, b) => b.priority - a.priority);
-    return { ok: streams.length > 0, streams };
-  };
-  MZ.list = () => Object.keys(plugins).map((id) => ({ id, kinds: plugins[id].kinds || [], priority: prio(id) }));
+  MZ.list = () => Object.keys(plugins).map((id) => ({ id, name: (cfg.meta[id] && cfg.meta[id].name) || id, kinds: plugins[id].kinds || [], priority: prio(id), enabled: enabled(id),
+    needs: (cfg.meta[id] && cfg.meta[id].needs) || plugins[id].needs || [], usable: enabled(id) && needsMet(id), runs: needsMet(id) ? "engine" : "browser" }));
   globalThis.MZ = MZ;
   globalThis.CORE = MZ;
 })();

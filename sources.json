@@ -51,7 +51,10 @@
       ],
       "enabled": true,
       "priority": 85,
-      "wave": 1
+      "wave": 1,
+      "needs": [
+        "wasm"
+      ]
     },
     {
       "id": "vidzee",
@@ -62,7 +65,10 @@
       ],
       "enabled": true,
       "priority": 80,
-      "wave": 1
+      "wave": 1,
+      "needs": [
+        "wasm"
+      ]
     },
     {
       "id": "autoembed",
@@ -73,7 +79,10 @@
       ],
       "enabled": true,
       "priority": 78,
-      "wave": 1
+      "wave": 1,
+      "needs": [
+        "wasm"
+      ]
     },
     {
       "id": "vidsrc",
@@ -84,7 +93,10 @@
       ],
       "enabled": true,
       "priority": 76,
-      "wave": 1
+      "wave": 1,
+      "needs": [
+        "wasm"
+      ]
     },
     {
       "id": "purstream",
@@ -177,7 +189,10 @@
       ],
       "enabled": true,
       "priority": 70,
-      "wave": 1
+      "wave": 1,
+      "needs": [
+        "browser"
+      ]
     }
   ]
 }

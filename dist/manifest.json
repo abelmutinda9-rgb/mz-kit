@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "name": "Core",
-  "updated": "2026-12-14T08:58:40.109Z",
+  "updated": "2026-12-15T00:52:14.865Z",
   "minAppBuild": 5,
   "prelude": {
     "file": "prelude.js",
-    "sha256": "99896e0f635c50e448cd555383de4d7947b949377ac9c04218d287147cc2fc0a",
-    "version": 6
+    "sha256": "ae02daee77c1b2fd513f5a9e75b17d363d621e8552abc9c4d4f4c9d1eacf9088",
+    "version": 8
   },
   "race": {
     "providerTimeoutMs": 6000,
@@ -72,6 +72,9 @@
       "enabled": true,
       "priority": 85,
       "wave": 1,
+      "needs": [
+        "wasm"
+      ],
       "version": 1,
       "sha256": "4ce518a1aae152605c7bd16c24aac3eb057f68a5f3f9a073332c4b4f5162a723",
       "file": "plugins/vidlink.js",
@@ -87,6 +90,9 @@
       "enabled": true,
       "priority": 80,
       "wave": 1,
+      "needs": [
+        "wasm"
+      ],
       "version": 1,
       "sha256": "7afa036a839dafcacf0567aa011c8f57b5ce11a25cf349d5aac9c82084709c05",
       "file": "plugins/vidzee.js",
@@ -102,6 +108,9 @@
       "enabled": true,
       "priority": 78,
       "wave": 1,
+      "needs": [
+        "wasm"
+      ],
       "version": 1,
       "sha256": "4d839981f57a39c590ebf7162cb5c1ac9462d7c9d9b51167dc93f987fee62ddf",
       "file": "plugins/autoembed.js",
@@ -117,6 +126,9 @@
       "enabled": true,
       "priority": 76,
       "wave": 1,
+      "needs": [
+        "wasm"
+      ],
       "version": 1,
       "sha256": "48e4ab5117950ca54de19bd1b935e9220653e4047ae4fe7a084d2bba4ad666c2",
       "file": "plugins/vidsrc.js",
@@ -246,6 +258,9 @@
       "enabled": true,
       "priority": 70,
       "wave": 1,
+      "needs": [
+        "browser"
+      ],
       "version": 1,
       "sha256": "f4442f6e900fb1c39f6320a475bdb69b5aada60d9fc1c98f18a475f661ce9252",
       "file": "plugins/ppv.js",
@@ -254,7 +269,7 @@
   ],
   "bundle": {
     "file": "core.js",
-    "sha256": "6993528ac0f6d547e421ca85b1f5f736628bf85482ab83bf3aa760ee94b3e0cf",
-    "bytes": 782478
+    "sha256": "b3a0b6094b901dc31f6dda9db1bbde19a8d04a2ff3e01d4b776f4fd63521291a",
+    "bytes": 870281
   }
 }
