@@ -65,10 +65,7 @@
       ],
       "enabled": true,
       "priority": 80,
-      "wave": 1,
-      "needs": [
-        "wasm"
-      ]
+      "wave": 1
     },
     {
       "id": "autoembed",
@@ -263,6 +260,27 @@
       "enabled": true,
       "priority": 70,
       "wave": 1
+    },
+    {
+      "id": "moviebox-live",
+      "name": "MovieBox Live",
+      "kinds": [
+        "live"
+      ],
+      "enabled": true,
+      "priority": 85,
+      "wave": 1
+    },
+    {
+      "id": "espn",
+      "name": "ESPN scores",
+      "kinds": [
+        "scores"
+      ],
+      "enabled": true,
+      "priority": 50,
+      "wave": 1
     }
-  ]
+  ],
+  "revoked": []
 }

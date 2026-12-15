@@ -28,6 +28,10 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.security.MessageDigest
+import net.i2p.crypto.eddsa.EdDSAEngine
+import net.i2p.crypto.eddsa.EdDSAPublicKey
+import net.i2p.crypto.eddsa.spec.EdDSANamedCurveTable
+import net.i2p.crypto.eddsa.spec.EdDSAPublicKeySpec
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicLong
@@ -47,6 +51,12 @@ class MzKit private constructor(context: Context, private val manifestUrl: Strin
 
     companion object {
         const val DEFAULT_MANIFEST = "https://raw.githubusercontent.com/abelmutinda9-rgb/mz-kit/main/dist/manifest.json"
+        /** Ed25519 key that signs mz-kit manifests (signing-public-key.txt). Forks set their own via [publicKey]. */
+        const val DEFAULT_PUBLIC_KEY = "2v0VdYTXJjBwAorX8+/bbdiUCKZ9eb14q+aGNmcY2Tw="
+        /** Highest engine API this library knows how to host. */
+        const val SUPPORTED_API = 2
+        /** Set to null to accept unsigned manifests (only for your own test forks). */
+        @Volatile var publicKey: String? = DEFAULT_PUBLIC_KEY
         private const val TAG = "MzKit"
         private const val HOST = "https://mzkit.local/"
 
@@ -100,15 +110,52 @@ class MzKit private constructor(context: Context, private val manifestUrl: Strin
         return r.optJSONArray("streams").mapObjects(MzStream::from)
     }
 
-    /** Every live channel from every live source, merged by name. */
-    suspend fun channels(): List<MzChannel> =
-        (js("MZ.channels", JSONArray(), 60_000) as? JSONArray).mapObjects(MzChannel::from)
-
     /** Race every source of a merged channel. */
     suspend fun resolveChannel(channel: MzChannel, timeoutMs: Long = 30_000): List<MzStream> {
         val r = js("MZ.resolveChannel", JSONArray().put(channel.raw), timeoutMs) as? JSONObject ?: return emptyList()
         return r.optJSONArray("streams").mapObjects(MzStream::from)
     }
+
+    /** Fastest single link: returns as soon as one validated stream is ready (backups keep coming via [backups]). */
+    suspend fun resolveFirst(req: MzRequest, timeoutMs: Long = 12_000): JSONObject =
+        js("MZ.resolveFirst", JSONArray().put(req.toJson()), timeoutMs) as? JSONObject ?: JSONObject()
+
+    /** Backup links collected so far for a resolveFirst session. */
+    suspend fun backups(session: String): List<MzStream> =
+        (js("MZ.backups", JSONArray().put(session), 5_000) as? JSONArray).mapObjects(MzStream::from)
+
+    /** Start resolving in the background (title focused / details opened / next episode). */
+    suspend fun prefetch(vararg reqs: MzRequest) {
+        val a = JSONArray(); reqs.forEach { a.put(it.toJson()) }
+        js("MZ.prefetch", JSONArray().put(a), 5_000)
+    }
+
+    /** Channels filtered: category ("kids", "sports", "news"...), country code, search text. */
+    suspend fun channels(category: String? = null, country: String? = null, q: String? = null, adult: Boolean = false): List<MzChannel> {
+        val o = JSONObject().put("adult", adult); category?.let { o.put("category", it) }; country?.let { o.put("country", it) }; q?.let { o.put("q", it) }
+        return (js("MZ.channels", JSONArray().put(o), 60_000) as? JSONArray).mapObjects(MzChannel::from)
+    }
+
+    /** Category / country lists with counts, for filter chips. */
+    suspend fun channelFilters(): JSONObject = js("MZ.channelFilters", JSONArray(), 60_000) as? JSONObject ?: JSONObject()
+
+    /** Merged sports schedule: { live: [...], upcoming: [...], leagues: [...] } with ESPN scores attached. */
+    suspend fun sports(): JSONObject = js("MZ.sports", JSONArray(), 90_000) as? JSONObject ?: JSONObject()
+
+    /** Race every stream of one match (a match object from [sports]). */
+    suspend fun resolveMatch(match: JSONObject, timeoutMs: Long = 30_000): List<MzStream> {
+        val r = js("MZ.resolveMatch", JSONArray().put(match), timeoutMs) as? JSONObject ?: return emptyList()
+        return r.optJSONArray("streams").mapObjects(MzStream::from)
+    }
+
+    /** Live ESPN scoreboards. */
+    suspend fun scores(): JSONArray = js("MZ.scores", JSONArray(), 30_000) as? JSONArray ?: JSONArray()
+
+    /** Switch a source on/off for this user (null = back to the remote default). */
+    suspend fun setSourceEnabled(id: String, on: Boolean?) { js("MZ.setSourceEnabled", JSONArray().put(id).put(on ?: JSONObject.NULL), 5_000) }
+
+    /** Tell the engine a link played or broke, so it learns which sources work on this phone. */
+    suspend fun report(source: String, outcome: String, url: String) { js("MZ.report", JSONArray().put(source).put(outcome).put(url), 5_000) }
 
     /** Sports schedules from the live sources, as each source reports them. */
     suspend fun events(): JSONArray = js("MZ.events", JSONArray(), 60_000) as? JSONArray ?: JSONArray()
@@ -138,6 +185,12 @@ class MzKit private constructor(context: Context, private val manifestUrl: Strin
 
     private fun sha256(b: ByteArray) = MessageDigest.getInstance("SHA-256").digest(b).joinToString("") { "%02x".format(it) }
 
+    private fun verifySig(body: ByteArray, sigB64: String, keyB64: String): Boolean = runCatching {
+        val spec = EdDSANamedCurveTable.getByName(EdDSANamedCurveTable.ED_25519)
+        val key = EdDSAPublicKey(EdDSAPublicKeySpec(Base64.decode(keyB64, Base64.DEFAULT), spec))
+        EdDSAEngine(MessageDigest.getInstance(spec.hashAlgorithm)).run { initVerify(key); update(body); verify(Base64.decode(sigB64, Base64.DEFAULT)) }
+    }.getOrDefault(false)
+
     private fun get(url: String): ByteArray {
         http.newCall(Request.Builder().url(url).header("Cache-Control", "no-cache").build()).execute().use { r ->
             if (!r.isSuccessful) throw MzException("HTTP ${r.code} for $url")
@@ -150,13 +203,19 @@ class MzKit private constructor(context: Context, private val manifestUrl: Strin
         val cachedManifest = File(dir, "manifest.json")
         val cachedCode = File(dir, "core.js")
         try {
-            val m = JSONObject(String(get(manifestUrl)))
+            val raw = get(manifestUrl)
+            val base = manifestUrl.substringBeforeLast('/') + "/"
+            publicKey?.let { key ->
+                val sig = String(get(base + "manifest.sig")).trim()
+                if (!verifySig(raw, sig, key)) throw MzException("manifest signature invalid")
+            }
+            val m = JSONObject(String(raw))
+            if (m.optInt("api", 1) > SUPPORTED_API) throw MzException("engine needs a newer mz-kit library (api ${m.optInt("api")})")
             val bundle = m.getJSONObject("bundle")
             val want = bundle.getString("sha256")
             if (!force && cachedCode.exists() && sha256(cachedCode.readBytes()) == want) {
                 manifest = m; cachedManifest.writeText(m.toString()); return cachedCode.readText()
             }
-            val base = manifestUrl.substringBeforeLast('/') + "/"
             val code = get(base + bundle.getString("file"))
             if (sha256(code) != want) throw MzException("engine hash mismatch")
             File(dir, "core.js.tmp").apply { writeBytes(code); renameTo(cachedCode) }
@@ -166,7 +225,7 @@ class MzKit private constructor(context: Context, private val manifestUrl: Strin
         } catch (e: Exception) {
             Log.w(TAG, "engine update failed, using cached copy: ${e.message}")
         }
-        if (cachedCode.exists()) {
+        if (cachedCode.exists() && sha256(cachedCode.readBytes()) == runCatching { JSONObject(cachedManifest.readText()).getJSONObject("bundle").getString("sha256") }.getOrNull()) {
             manifest = runCatching { JSONObject(cachedManifest.readText()) }.getOrDefault(JSONObject())
             return cachedCode.readText()
         }

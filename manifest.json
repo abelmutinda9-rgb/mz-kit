@@ -1,12 +1,14 @@
 {
-  "schema": 1,
+  "schema": 2,
+  "api": 2,
+  "release": 1,
   "name": "Core",
-  "updated": "2026-12-15T01:01:43.328Z",
+  "updated": "2026-12-15T01:08:00.343Z",
   "minAppBuild": 5,
   "prelude": {
     "file": "prelude.js",
-    "sha256": "63efa3d15632ebe9411a1848629211508769a1308f223617d94349fb9526ecdd",
-    "version": 10
+    "sha256": "8023f8902a9dad8c782f19e012596961473230b09dca931e656b63a4f92c9a43",
+    "version": 12
   },
   "race": {
     "providerTimeoutMs": 6000,
@@ -90,9 +92,6 @@
       "enabled": true,
       "priority": 80,
       "wave": 1,
-      "needs": [
-        "wasm"
-      ],
       "version": 1,
       "sha256": "7afa036a839dafcacf0567aa011c8f57b5ce11a25cf349d5aac9c82084709c05",
       "file": "plugins/vidzee.js",
@@ -216,10 +215,10 @@
       "enabled": true,
       "priority": 90,
       "wave": 1,
-      "version": 1,
-      "sha256": "5ad94a2bc77e63a1834927fa24f0a0f2ca35cb3cffed49aa52c03a2dc19b0729",
+      "version": 3,
+      "sha256": "d1b02372b5aceb5806fe7749390dde486435d4ab766d3864b43fbe330ad294ee",
       "file": "plugins/daddylive.js",
-      "bytes": 18199
+      "bytes": 19052
     },
     {
       "id": "huhu",
@@ -244,10 +243,10 @@
       "enabled": true,
       "priority": 75,
       "wave": 1,
-      "version": 1,
-      "sha256": "959a665e2da88e3e507d98b5ccc4615a5ccb053ad741cefeaa3c699c2caf3bcb",
+      "version": 2,
+      "sha256": "f87f39c50cee69385ed3f48af6234bcb317110496cdcd0a2907486e0c26edb77",
       "file": "plugins/ss99.js",
-      "bytes": 3304
+      "bytes": 3650
     },
     {
       "id": "ppv",
@@ -261,10 +260,10 @@
       "needs": [
         "browser"
       ],
-      "version": 1,
-      "sha256": "f4442f6e900fb1c39f6320a475bdb69b5aada60d9fc1c98f18a475f661ce9252",
+      "version": 2,
+      "sha256": "55aa67fe2e101b90f251ddd5feff39e2dac39d447a77503899f2431e9767de50",
       "file": "plugins/ppv.js",
-      "bytes": 3649
+      "bytes": 4037
     },
     {
       "id": "animeonsen",
@@ -363,11 +362,45 @@
       "sha256": "fe50ad00dec618c6ce4919b5a90074d16e2fd53b83f64bc9292d588b9f1cda1b",
       "file": "plugins/animegg.js",
       "bytes": 3455
+    },
+    {
+      "id": "moviebox-live",
+      "name": "MovieBox Live",
+      "kinds": [
+        "live"
+      ],
+      "enabled": true,
+      "priority": 85,
+      "wave": 1,
+      "version": 2,
+      "sha256": "3288ed4c032f762012337a12186c706506cc942534a98a66db5b82893fb4356f",
+      "file": "plugins/moviebox-live.js",
+      "bytes": 5627
+    },
+    {
+      "id": "espn",
+      "name": "ESPN scores",
+      "kinds": [
+        "scores"
+      ],
+      "enabled": true,
+      "priority": 50,
+      "wave": 1,
+      "version": 1,
+      "sha256": "9af0fa15cc54c5c9b5e133f30ae8035294d47556ddb95572fe6924dedfdf6a66",
+      "file": "plugins/espn.js",
+      "bytes": 1625
     }
   ],
   "bundle": {
     "file": "core.js",
-    "sha256": "7ca46d1ac4bb0207bc0318958927bf15027044c0e405f815826a11ac012d80a6",
-    "bytes": 1156686
+    "sha256": "8a315803e58477ee443e2d8bd7d034e8c9e9506d2093ff619b524e4e2b8ba55b",
+    "bytes": 1166799
+  },
+  "revoked": [],
+  "signature": {
+    "alg": "ed25519",
+    "file": "manifest.sig",
+    "key": "2v0VdYTXJjBwAorX8+/bbdiUCKZ9eb14q+aGNmcY2Tw="
   }
 }

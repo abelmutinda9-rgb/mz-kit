@@ -1,5 +1,5 @@
 import { build } from "esbuild";
-import { readdirSync, readFileSync, writeFileSync, mkdirSync, copyFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync, mkdirSync, copyFileSync, rmSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { resolve } from "node:path";
 
@@ -41,8 +41,11 @@ for (const m of meta.plugins) {
   console.log(m.id, (code.length / 1024).toFixed(0) + " KB", "v" + version);
 }
 const preludeSha = sha(prelude);
+const bundleVersion = (prev?.release || 0) + 1;
 const manifest = {
-  schema: 1,
+  schema: 2,
+  api: 2, // engine API version (MZ.* calls); apps check this before booting
+  release: bundleVersion,
   name: "Core",
   updated: new Date().toISOString(),
   minAppBuild: meta.minAppBuild,
@@ -57,6 +60,18 @@ writeFileSync("dist/manifest.json", JSON.stringify(manifest, null, 2));
 const all = [prelude, ...plugins.map((p) => readFileSync(`dist/${p.file}`, "utf8"))].join("\n;\n");
 writeFileSync("dist/core.js", all);
 manifest.bundle = { file: "core.js", sha256: sha(all), bytes: all.length };
+// Same bundle as last time -> keep the release number.
+if (prev?.bundle?.sha256 === manifest.bundle.sha256) { manifest.release = prev.release || manifest.release; manifest.updated = prev.updated; }
+// Remote kill switches (sources.json "config"): disabled ids, order overrides, revoked releases.
+manifest.revoked = meta.revoked || [];
+manifest.signature = { alg: "ed25519", file: "manifest.sig", key: readFileSync("signing-public-key.txt", "utf8").trim() };
 writeFileSync("manifest.json", JSON.stringify(manifest, null, 2));
 writeFileSync("dist/manifest.json", JSON.stringify(manifest, null, 2));
-console.log("manifest written");
+// Keep the last 5 releases so any of them can be rolled back to.
+const rel = `dist/releases/r${manifest.release}`;
+mkdirSync(rel, { recursive: true });
+writeFileSync(`${rel}/core.js`, all);
+writeFileSync(`${rel}/manifest.json`, JSON.stringify(Object.assign({}, manifest, { bundle: Object.assign({}, manifest.bundle, { file: "core.js" }) }), null, 2));
+const kept = readdirSync("dist/releases").filter((d) => /^r\d+$/.test(d)).sort((a, b) => +b.slice(1) - +a.slice(1));
+kept.slice(5).forEach((d) => rmSync(`dist/releases/${d}`, { recursive: true, force: true }));
+console.log("manifest written, release", manifest.release);

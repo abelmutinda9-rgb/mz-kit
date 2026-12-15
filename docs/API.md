@@ -1,0 +1,96 @@
+# mz-kit engine API (v2)
+
+The engine is one JavaScript file (`dist/core.js`) plus a signed manifest. Your app downloads it, checks it, and runs it locally (QuickJS, a hidden WebView or Node). Every request goes out from the user's own phone and network. No server is involved.
+
+## Files
+
+| File | What it is |
+|---|---|
+| `dist/manifest.json` | Release number, API version, plugin list with SHA-256 hashes, race settings and remote config |
+| `dist/manifest.sig` | Base64 Ed25519 signature over the exact bytes of `manifest.json` |
+| `dist/core.js` | Runtime and every source in one script (hash: `manifest.bundle.sha256`) |
+| `dist/prelude.js`, `dist/plugins/*.js` | The same code split up, for hosts that load sources one by one |
+| `dist/releases/rN/` | The last 5 releases, kept for rollback |
+| `signing-public-key.txt` | Public key: `2v0VdYTXJjBwAorX8+/bbdiUCKZ9eb14q+aGNmcY2Tw=` |
+
+Update check: fetch the manifest and the signature, verify the signature, refuse `api` higher than your host supports, download `core.js` only when `bundle.sha256` changed, verify the hash, then cache it. Keep the last good copy if any step fails.
+
+## Booting
+
+```js
+// host provides: fetch-like bridge, MZ.storage (get/set/remove), timers
+MZ.configure(manifest, { wasm: false, browser: true });   // tell the engine what the host can do
+```
+
+Sources with `needs: ["wasm"]` (VidLink, VidZee, AutoEmbed, VidSrc) or `needs: ["browser"]` (PPV) only run when the host says it can. `MZ.info()` shows which sources are usable.
+
+## Movies, TV, anime
+
+```js
+await MZ.resolve({ kind: "movie", tmdbId: 27205, title: "Inception", year: 2010 })
+await MZ.resolve({ kind: "tv", tmdbId: 1396, season: 1, episode: 1 })
+await MZ.resolve({ kind: "anime", anilistId: 154587, title: "Frieren", altTitles: ["Sousou no Frieren"], episode: 1, dub: false })
+// -> { ok, streams: [{ source, url, type: "hls"|"file"|"dash", quality, headers, subtitles, ... }] }  best first, already checked
+
+const { stream, session } = await MZ.resolveFirst(req)   // returns on the first checked link
+MZ.backups(session)                                       // links found since then, for silent fallback
+MZ.prefetch([req, nextEpisodeReq])                        // warm the cache before Play
+```
+
+Always send `stream.headers` with every playlist, segment and key request.
+
+## Live TV
+
+```js
+await MZ.channels({ category: "kids", country: "KE", q: "nick", adult: false })
+await MZ.channelFilters()           // categories and countries with counts
+await MZ.resolveChannel(channel)    // races every source carrying that channel
+```
+
+Sources: MovieBox Live, DaddyLive, HUHU, StreamSports99, PPV. Channels with the same name are merged, and `channel.sources` lists the backups. Adult channels are hidden unless `adult: true`.
+
+Live streams may carry `live: { unwrap: true }` (segments disguised as images: strip the fake header before decoding) and `live: { refresh: true }` (re-resolve when the playlist expires).
+
+## Sports
+
+```js
+const { live, upcoming, leagues } = await MZ.sports()   // merged from all live sources, ESPN scores attached
+await MZ.resolveMatch(match, { first: true })
+await MZ.scores()                                        // ESPN scoreboards only
+```
+
+## Calling a source directly
+
+```js
+await MZ.call("anikoto", "search", ["frieren"])
+await MZ.call("anikoto", "episodes", [alias, { dub: false }])
+await MZ.call("anikoto", "streams", [episodeId, { metadata }])
+await MZ.run("vidrock", req)
+```
+
+## Learning and switches
+
+- `MZ.report(source, "played" | "broken", url)` tells the engine what actually played. Sources that work on this phone move up.
+- `MZ.stats()` returns per-source counts. MovieBox also counts `notes.clip` and `notes.full`, showing whether this network gets the 23-second notice clip or the real file.
+- `MZ.setSourceEnabled(id, false | true | null)` sets a per-user switch.
+- Remote settings live in `sources.json` `config`: `disabled: [ids]`, `priority: { id: n }` and `race: { ... }`. They reach every app with the next manifest.
+
+## Rollback
+
+Run the **rollback** workflow with a release such as `r3`. It copies that release back to `dist/` and re-signs it. Apps pick it up on their next update check.
+
+## Android
+
+Use the `android-vX` release AAR (`dev.mzkit.MzKit`). It needs OkHttp, Coroutines, Media3 (exoplayer, hls, dash, datasource-okhttp) and `net.i2p.crypto:eddsa`:
+
+```kotlin
+val mz = MzKit.get(context); mz.start()
+val first = mz.resolveFirst(MzRequest(kind = "movie", tmdbId = "27205", title = "Inception"))
+val ep = mz.resolve(MzRequest(kind = "anime", anilistId = "154587", title = "Frieren", episode = 1, extra = mapOf("dub" to false)))
+val kids = mz.channels(category = "kids", country = "KE")
+val sports = mz.sports()
+```
+
+## Daily health
+
+`.github/workflows/health.yml` runs every source each day from a GitHub server and writes `health/report.md`. A source failing there may still work on phones, so the report never switches anything off by itself.

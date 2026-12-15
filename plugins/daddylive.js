@@ -38,6 +38,22 @@ MZ.register({
     return list.map((c) => ({ id: String(c.id), name: c.name, group: c.group || c.category || null, logo: c.logo || null }));
   },
   async events() { return fetchEventsFeed(); },
+  // Schedule (UK time) -> match objects; each event points at its channels.
+  async matches() {
+    const feed = await fetchEventsFeed(); const out = [];
+    for (const sec of feed.sections || []) for (const day of sec.days || []) for (const cat of day.categories || []) for (const ev of cat.events || []) {
+      const ids = (ev.channels || []).map((c) => c.channel).filter((x) => x != null).map(String);
+      if (!ids.length) continue;
+      const parts = String(ev.title || "").split("|").map((x) => x.trim());
+      const clean = parts[0].replace(/\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}]|\uFE0F/gu, "").replace(/^[^\p{L}\p{N}]+/u, "").replace(/\s{2,}/g, " ").trim();
+      const m = /^(\d{1,2}):(\d{2})$/.exec(ev.time || ""); const d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day.date || "");
+      const start = m && d ? Date.UTC(+d[1], +d[2] - 1, +d[3], +m[1], +m[2]) : null;
+      const colon = clean.indexOf(": ");
+      out.push({ title: colon > 0 ? clean.slice(colon + 2) : clean, league: colon > 0 ? clean.slice(0, colon) : cat.name && !/upcoming/i.test(cat.name) ? cat.name : null,
+        sport: (ev.title || "") + " " + (cat.name || ""), start, end: start ? start + 3 * 3600000 : null, ref: { channelIds: ids, channels: (ev.channels || []).map((c) => c.name) } });
+    }
+    return out;
+  },
   async extract(req) {
     const id = Number(req.channelId);
     const servers = req.server ? [req.server] : PLAYER_IDS;

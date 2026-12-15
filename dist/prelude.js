@@ -167,6 +167,11 @@
       (manifest.plugins || []).forEach((p) => { cfg.meta[p.id] = p; });
       cfg.engine = { version: manifest.engineVersion || (manifest.prelude && manifest.prelude.version) || 0, updated: manifest.updated || null };
       if (manifest.config) cfg.config = manifest.config;
+      // Remote settings in sources.json "config": { disabled: [ids], priority: { id: n }, race: {...} }
+      const c = cfg.config || {};
+      Object.entries(c.priority || {}).forEach(([id, n]) => { if (cfg.meta[id]) cfg.meta[id].priority = n; });
+      if (c.race) Object.assign(cfg.race, c.race);
+      cfg.engine.release = manifest.release || null;
     }
     if (host) Object.assign(cfg.host, host);
     return MZ.info();
@@ -222,7 +227,15 @@
     return basePrio(id) * 0.5 + rel * 35 + speed * 15;
   };
   const prio = basePrio;
-  const enabled = (id) => (cfg.meta[id] ? cfg.meta[id].enabled !== false : true);
+  // Off if the app user switched it off, else if remotely disabled, else the manifest flag.
+  const userToggles = {};
+  MZ.storage && MZ.storage.get && MZ.storage.get("mz:toggles").then((raw) => raw && Object.assign(userToggles, JSON.parse(raw))).catch(() => {});
+  const enabled = (id) => {
+    if (id in userToggles) return !!userToggles[id];
+    if (((cfg.config || {}).disabled || []).includes(id)) return false;
+    return cfg.meta[id] ? cfg.meta[id].enabled !== false : true;
+  };
+  MZ.setSourceEnabled = (id, on) => { if (on == null) delete userToggles[id]; else userToggles[id] = !!on; return MZ.storage.set("mz:toggles", JSON.stringify(userToggles)).then(() => enabled(id)); };
   const ids = (kind, opts = {}) => Object.keys(plugins)
     .filter((id) => (plugins[id].kinds || []).includes(kind) && enabled(id) && (opts.all || needsMet(id)))
     .sort((a, b) => score(b) - score(a));
@@ -552,7 +565,9 @@
   MZ.resolveMatch = async (match, opts = {}) => {
     await loadStats();
     const r = Object.assign({}, cfg.race, { providerTimeoutMs: cfg.race.providerTimeoutMs * 2, hardDeadlineMs: cfg.race.hardDeadlineMs + 4000 }, opts);
-    const jobs = (match.streams || []).filter((s) => plugins[s.source] && enabled(s.source) && needsMet(s.source)).map((s) => ({ id: s.source, run: () => MZ.run(s.source, Object.assign({ kind: "live" }, s)) }));
+    // A stream ref may list several channels (channelIds); each becomes its own job, up to 4 per source.
+    const refs = (match.streams || []).flatMap((s) => (Array.isArray(s.channelIds) ? s.channelIds.slice(0, opts.channelsPerSource || 4).map((c) => Object.assign({}, s, { channelId: c, channelIds: undefined })) : [s]));
+    const jobs = refs.filter((s) => plugins[s.source] && enabled(s.source) && needsMet(s.source)).map((s) => ({ id: s.source, run: () => MZ.run(s.source, Object.assign({ kind: "live" }, s)) }));
     const { first, all, session } = race(jobs, r, opts);
     if (opts.first) { const stream = await first; return { ok: !!stream, stream, session: session.id, streams: session.streams }; }
     const streams = await all; return { ok: streams.length > 0, stream: streams[0] || null, streams, session: session.id };

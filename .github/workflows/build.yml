@@ -2,7 +2,7 @@ name: build
 on:
   push:
     branches: [main]
-    paths-ignore: ["dist/**", "manifest.json", "android/**"]
+    paths-ignore: ["dist/**", "manifest.json", "manifest.sig", "android/**", "health/**"]
   workflow_dispatch:
 permissions:
   contents: write
@@ -15,8 +15,11 @@ jobs:
         with: { node-version: 20 }
       - run: npm install --no-audit --no-fund
       - run: node build.mjs
+      - run: node sign.mjs
+        env:
+          MZ_SIGNING_KEY: ${{ secrets.MZ_SIGNING_KEY }}
       - run: |
           git config user.name "mz-kit-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add dist manifest.json
+          git add dist manifest.json manifest.sig
           git diff --cached --quiet || (git commit -m "build: update dist and manifest" && git push)
