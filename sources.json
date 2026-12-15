@@ -280,6 +280,37 @@
       "enabled": true,
       "priority": 50,
       "wave": 1
+    },
+    {
+      "id": "vixsrc",
+      "name": "VixSrc",
+      "kinds": [
+        "movie",
+        "tv"
+      ],
+      "enabled": true,
+      "priority": 72,
+      "wave": 2
+    },
+    {
+      "id": "vavoo",
+      "name": "Vavoo",
+      "kinds": [
+        "live"
+      ],
+      "enabled": true,
+      "priority": 78,
+      "wave": 1
+    },
+    {
+      "id": "hosts",
+      "name": "File hosts (EasyProxy)",
+      "kinds": [
+        "embed"
+      ],
+      "enabled": true,
+      "priority": 50,
+      "wave": 1
     }
   ],
   "revoked": []

@@ -1,0 +1,15 @@
+aiohttp
+aiohttp-socks
+brotli
+python-dotenv
+beautifulsoup4
+lxml
+python-socks
+pycryptodome
+cryptography
+PyNaCl
+Pillow
+curl_cffi
+psutil
+pywidevine
+dnspython

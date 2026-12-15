@@ -174,6 +174,9 @@
     if (host) Object.assign(cfg.host, host);
     return MZ.info();
   };
+  // Read by sources that can hand work to an EasyProxy server (config.easyproxy / host.easyproxy).
+  MZ.hostConfig = () => cfg.host;
+  MZ.remoteConfig = () => cfg.config || {};
   MZ.setHost = (host) => { Object.assign(cfg.host, host || {}); return MZ.capabilities(); };
   MZ.capabilities = () => ({
     apiVersion: MZ.apiVersion,

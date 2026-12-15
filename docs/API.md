@@ -94,3 +94,17 @@ val sports = mz.sports()
 ## Daily health
 
 `.github/workflows/health.yml` runs every source each day from a GitHub server and writes `health/report.md`. A source failing there may still work on phones, so the report never switches anything off by itself.
+
+## EasyProxy sources (merged)
+
+Three plugins came from EasyProxy (MIT). The EasyProxy server itself lives in `server/` — see `server/MERGED.md`.
+
+- `vixsrc` — movies and TV by TMDB id, like the other movie sources.
+- `vavoo` — live TV. `MZ.call("vavoo", "channels", [])` returns `[{ id, name, group, logo, tvg }]`; play with `MZ.run("vavoo", { kind: "live", channelId })`.
+- `hosts` — turns a file-host embed link into a playable link.
+  - `MZ.call("hosts", "resolve", [url, hostHint?])` -> streams
+  - `MZ.call("hosts", "detect", [url])` -> host id or null
+  - `MZ.call("hosts", "list", [])` -> supported host ids
+  - `MZ.call("hosts", "proxy", [url, headers, { mpd, clearkey }])` -> a link through your EasyProxy server (null when none is set)
+
+Optional server: pass `easyproxy: { url, password }` in the host object of `MZ.configure`, or set `config.easyproxy` in `sources.json`. Sources fall back to it when Cloudflare, Turnstile or DRM blocks the phone.
