@@ -12,6 +12,11 @@ import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.TransferListener
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.dash.DashMediaSource
+import androidx.media3.exoplayer.drm.DefaultDrmSessionManager
+import androidx.media3.exoplayer.drm.DefaultDrmSessionManagerProvider
+import androidx.media3.exoplayer.drm.FrameworkMediaDrm
+import androidx.media3.exoplayer.drm.LocalMediaDrmCallback
 import androidx.media3.exoplayer.hls.HlsMediaSource
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
@@ -28,16 +33,43 @@ object MzPlayer {
         val headers = stream.headers.filterKeys { !it.equals("user-agent", true) }
         val base = OkHttpDataSource.Factory(http).setUserAgent(ua).setDefaultRequestProperties(headers)
         val factory: DataSource.Factory = if (stream.live?.unwrap == true) UnwrapDataSource.Factory(base) else base
+        val drm = stream.drm
+        val isDash = stream.type == "dash" || stream.url.contains(".mpd", ignoreCase = true)
         val item = MediaItem.Builder().setUri(stream.url).apply {
             if (stream.isHls) setMimeType(MimeTypes.APPLICATION_M3U8)
+            if (isDash) setMimeType(MimeTypes.APPLICATION_MPD)
+            // Widevine: the phone's own Widevine asks the channel's license server for the key.
+            if (drm != null && drm.scheme.equals("widevine", true) && drm.licenseUrl != null) {
+                setDrmConfiguration(MediaItem.DrmConfiguration.Builder(C.WIDEVINE_UUID)
+                    .setLicenseUri(drm.licenseUrl).setLicenseRequestHeaders(drm.headers).build())
+            }
             if (stream.subtitles.isNotEmpty()) setSubtitleConfigurations(stream.subtitles.map { s ->
                 MediaItem.SubtitleConfiguration.Builder(Uri.parse(s.url))
                     .setMimeType(if (s.url.contains(".srt", true)) MimeTypes.APPLICATION_SUBRIP else MimeTypes.TEXT_VTT)
                     .setLanguage(s.language).setLabel(s.language).build()
             })
         }.build()
-        return if (stream.isHls) HlsMediaSource.Factory(factory).createMediaSource(item)
-        else ProgressiveMediaSource.Factory(factory).createMediaSource(item)
+        val drmProvider = DefaultDrmSessionManagerProvider().apply { setDrmHttpDataSourceFactory(base) }
+        val clearKey = drm?.takeIf { it.scheme.equals("clearkey", true) && it.clearKeys.isNotEmpty() }
+        return when {
+            isDash && clearKey != null -> DashMediaSource.Factory(factory)
+                .setDrmSessionManagerProvider { clearKeyManager(clearKey.clearKeys) }.createMediaSource(item)
+            isDash -> DashMediaSource.Factory(factory).setDrmSessionManagerProvider(drmProvider).createMediaSource(item)
+            stream.isHls -> HlsMediaSource.Factory(factory).setDrmSessionManagerProvider(drmProvider).createMediaSource(item)
+            else -> ProgressiveMediaSource.Factory(factory).createMediaSource(item)
+        }
+    }
+
+    /** ClearKey: keys come with the stream (kid -> key, hex), played locally by the phone. */
+    private fun clearKeyManager(keys: Map<String, String>): DefaultDrmSessionManager {
+        fun b64(hex: String): String = android.util.Base64.encodeToString(
+            hex.chunked(2).map { it.toInt(16).toByte() }.toByteArray(),
+            android.util.Base64.URL_SAFE or android.util.Base64.NO_PADDING or android.util.Base64.NO_WRAP)
+        val list = keys.entries.joinToString(",") { (kid, k) -> "{\"kty\":\"oct\",\"kid\":\"${b64(kid)}\",\"k\":\"${b64(k)}\"}" }
+        val json = "{\"keys\":[$list],\"type\":\"temporary\"}".toByteArray()
+        return DefaultDrmSessionManager.Builder()
+            .setUuidAndExoMediaDrmProvider(C.CLEARKEY_UUID, FrameworkMediaDrm.DEFAULT_PROVIDER)
+            .build(LocalMediaDrmCallback(json))
     }
 
     /**

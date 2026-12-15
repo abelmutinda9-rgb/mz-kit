@@ -47,7 +47,7 @@ await MZ.channelFilters()           // categories and countries with counts
 await MZ.resolveChannel(channel)    // races every source carrying that channel
 ```
 
-Sources: MovieBox Live, DaddyLive, HUHU, StreamSports99, PPV. Channels with the same name are merged, and `channel.sources` lists the backups. Adult channels are hidden unless `adult: true`.
+Sources: MovieBox Live, DaddyLive, HUHU, StreamSports99, PPV, Vavoo, Freeshot, HTSport, TVizle. Channels with the same name are merged, and `channel.sources` lists the backups. Adult channels are hidden unless `adult: true`.
 
 Live streams may carry `live: { unwrap: true }` (segments disguised as images: strip the fake header before decoding) and `live: { refresh: true }` (re-resolve when the playlist expires).
 
@@ -112,3 +112,21 @@ Optional server: pass `easyproxy: { url, password }` in the host object of `MZ.c
 ## TMDB-Embed-API sources
 
 `castletv`, `netmirror`, `dahmermovies` and `streamflix` come from Inside4ndroid/TMDB-Embed-API (MIT, see `vendor/tmdbembed/LICENSE.md`). Their code is kept as-is under `vendor/tmdbembed/providers/`; `shims/axios.cjs` and `vendor/tmdbembed/utils/` stand in for the Node libraries they expect.
+
+## Locked (DRM) streams
+
+A stream can carry `drm`. The engine never unlocks Widevine itself; the app's player hands it to the phone's own Widevine:
+
+```js
+{ url, type: "dash", headers, drm: { scheme: "widevine", licenseUrl, headers } }   // phone's Widevine asks licenseUrl
+{ url, type: "dash", headers, drm: { scheme: "clearkey", keys: { kidHex: keyHex } } } // played locally
+```
+
+`MzPlayer.mediaSource()` in the Android kit does both (Media3 DASH + DRM). Sources using it: RaiPlay and Mediaset (Italy only), through `hosts`.
+
+## More live TV (from EasyProxy, on the phone)
+
+- `freeshot` — about 320 channels from freeshot.live / WideIPTV, many countries.
+- `htsport` — about 30 Italian sports channels; resolves Matchora, Freeshot and direct links inside.
+- `tvizle` — about 100 Turkish channels (most only play from Turkey).
+- `hosts` also resolves `freeshot.live`, `wideiptv.top`, `matchora.*`, `htsport.*`, `tvizle.*`, `raiplay.it` and `mediasetinfinity.mediaset.it` links.

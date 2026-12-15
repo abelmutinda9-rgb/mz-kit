@@ -13,6 +13,7 @@ data class MzStream(
     val subtitles: List<MzSubtitle>,
     val durationSec: Double?,
     val live: MzLive?,
+    val drm: MzDrm? = null,          // locked video: play with the phone's own Widevine / ClearKey
 ) {
     val isHls get() = type == "hls" || url.contains(".m3u8", ignoreCase = true)
 
@@ -30,9 +31,19 @@ data class MzStream(
             live = o.optJSONObject("live")?.let {
                 MzLive(unwrap = it.optBoolean("unwrap"), refresh = it.optBoolean("refresh"), expiresAt = it.optString("expiresAt").ifEmpty { null })
             },
+            drm = o.optJSONObject("drm")?.let {
+                MzDrm(scheme = it.optString("scheme", "widevine"), licenseUrl = it.optString("licenseUrl").ifEmpty { null },
+                    headers = it.optJSONObject("headers").toStringMap(), clearKeys = it.optJSONObject("keys").toStringMap())
+            },
         )
     }
 }
+
+/**
+ * DRM details for a locked stream. The phone's own Widevine (or ClearKey) unlocks it;
+ * the engine never handles keys for Widevine. [clearKeys] is kid->key (hex) for ClearKey only.
+ */
+data class MzDrm(val scheme: String, val licenseUrl: String?, val headers: Map<String, String>, val clearKeys: Map<String, String>)
 
 data class MzSubtitle(val url: String, val language: String)
 
