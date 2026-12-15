@@ -4,7 +4,14 @@ export function registerAnime(id, mod) {
   MZ.register({
     id,
     kinds: ["anime"],
-    async extract() { return []; },
+    // Joins the race when the request carries an AniList id.
+    async extract(req) {
+      if (req.kind !== "anime" || !req.anilistId) return [];
+      const eps = await this.episodes(req.anilistId);
+      const list = req.dub ? eps.dub : eps.sub;
+      const ep = list.find((e) => Number(e.number) === Number(req.episode || 1));
+      return ep ? this.watch(ep.id) : [];
+    },
     async episodes(anilistId) {
       const r = await mod.getEpisodes(Number(anilistId));
       const eps = r?.episodes || { sub: [], dub: [] };

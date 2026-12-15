@@ -229,7 +229,7 @@
   const badUrls = new Set();
   const isPlaceholder = (s) => {
     const u = String(s.url || "");
-    if (/aoneroom\.com\/other\//i.test(u)) return "moviebox-clip";
+    if (/aoneroom\.com\/other\/|\/notice\.mp4|1c7de0bd3393702d9191801f15f88f8d|9a0461bc39da389663bf3dbb17091d3f|b164fbfb4347792950bdfbfb563d39d9/i.test(u)) return "moviebox-clip";
     if (s.size && Number(s.size) === 824720) return "moviebox-clip";
     if (s.duration && s.expectDuration && Number(s.duration) < Number(s.expectDuration) * 0.5) return "too-short";
     return null;

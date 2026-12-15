@@ -5,3 +5,15 @@ Spün / MovieBox signing   vendor/spun
 Anivexa-API               https://github.com/abelmutinda9-rgb/Anivexa-API
 daddylive-stream-resolver https://github.com/Lunatic16/daddylive-stream-resolver
 iptv-hls-proxy            https://github.com/Lunatic16/iptv-hls-proxy (ISC)
+
+
+MOZZAI / animestream anime sources (GPL-3.0)
+  https://github.com/abelmutinda9-rgb/mozzai (fork of https://github.com/frostnova721/animestream)
+  Ported to JavaScript: AnimeOnsen, AnimeGG, Anikoto, AniZone, ReAnime, Gojo,
+  AnimePahe and the Kwik, StreamWish, VidTube and MegaPlay extractors.
+
+MovieBox-Tui (MIT / Apache-2.0)
+  play-info/v2 handling and MovieBox notice-clip detection, adapted.
+
+node-html-parser (MIT) - https://github.com/taoqf/node-html-parser
+core-js (MIT), elliptic (MIT), crypto-browserify (MIT)

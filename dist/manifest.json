@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "name": "Core",
-  "updated": "2026-12-15T00:53:35.173Z",
+  "updated": "2026-12-15T01:01:03.494Z",
   "minAppBuild": 5,
   "prelude": {
     "file": "prelude.js",
-    "sha256": "ae02daee77c1b2fd513f5a9e75b17d363d621e8552abc9c4d4f4c9d1eacf9088",
-    "version": 8
+    "sha256": "63efa3d15632ebe9411a1848629211508769a1308f223617d94349fb9526ecdd",
+    "version": 10
   },
   "race": {
     "providerTimeoutMs": 6000,
@@ -27,10 +27,10 @@
       "enabled": true,
       "priority": 100,
       "wave": 1,
-      "version": 2,
-      "sha256": "a4040b4b421dde348e3df0255d2e68259bfd95fffd93e288127f5f604798d8c1",
+      "version": 3,
+      "sha256": "c8f991abdb562a3614585fbed30e5294e90d8d805af157a73298b64f09132ca7",
       "file": "plugins/moviebox.js",
-      "bytes": 7951
+      "bytes": 10870
     },
     {
       "id": "vidrock",
@@ -188,10 +188,10 @@
       "enabled": true,
       "priority": 90,
       "wave": 1,
-      "version": 1,
-      "sha256": "48f3f8f9b60ce7d06e558b80d0d14700185bb50ba152d9b910886eb8be8619a6",
+      "version": 2,
+      "sha256": "e991faf830ecb77cddf6ef7b26b13f47e5cfa3a0e93b18662830de8bc6181e09",
       "file": "plugins/kickassanime.js",
-      "bytes": 20869
+      "bytes": 21043
     },
     {
       "id": "animeheaven",
@@ -202,10 +202,10 @@
       "enabled": true,
       "priority": 85,
       "wave": 1,
-      "version": 1,
-      "sha256": "d2dba1c3950b759da1638b3dbf8e56eb801d53b35f6e13a01ab06c15280a1ec0",
+      "version": 2,
+      "sha256": "562d56c0d7c27f37a09d1eaf2f8f8363b4904a0dd43890bfe0c73e8cae544029",
       "file": "plugins/animeheaven.js",
-      "bytes": 26408
+      "bytes": 26582
     },
     {
       "id": "daddylive",
@@ -265,11 +265,109 @@
       "sha256": "f4442f6e900fb1c39f6320a475bdb69b5aada60d9fc1c98f18a475f661ce9252",
       "file": "plugins/ppv.js",
       "bytes": 3649
+    },
+    {
+      "id": "animeonsen",
+      "name": "AnimeOnsen",
+      "kinds": [
+        "anime"
+      ],
+      "enabled": true,
+      "priority": 88,
+      "wave": 1,
+      "version": 4,
+      "sha256": "26be5f64900172e429af85611b81fd77e6f3fb22ecf04f6b61eaa01f60364515",
+      "file": "plugins/animeonsen.js",
+      "bytes": 3796
+    },
+    {
+      "id": "anikoto",
+      "name": "Anikoto",
+      "kinds": [
+        "anime"
+      ],
+      "enabled": true,
+      "priority": 84,
+      "wave": 1,
+      "version": 4,
+      "sha256": "97b5ad26b0b85cc2968968d781458b5bd85a5d6af81ffcce2d14e9ef593f0645",
+      "file": "plugins/anikoto.js",
+      "bytes": 7083
+    },
+    {
+      "id": "animepahe",
+      "name": "AnimePahe",
+      "kinds": [
+        "anime"
+      ],
+      "enabled": true,
+      "priority": 80,
+      "wave": 1,
+      "version": 4,
+      "sha256": "e294f795ae29dc1dfc9d1f0f3e0a696ce31939f79c4dc7038dd46a8c1d569111",
+      "file": "plugins/animepahe.js",
+      "bytes": 3947
+    },
+    {
+      "id": "gojo",
+      "name": "Gojo",
+      "kinds": [
+        "anime"
+      ],
+      "enabled": true,
+      "priority": 78,
+      "wave": 1,
+      "version": 4,
+      "sha256": "c612b4699ade2998bdb7a7ab895ed1a2a14d7bf3dc55acb3c6eadf40973b40d1",
+      "file": "plugins/gojo.js",
+      "bytes": 3124
+    },
+    {
+      "id": "anizone",
+      "name": "AniZone",
+      "kinds": [
+        "anime"
+      ],
+      "enabled": true,
+      "priority": 76,
+      "wave": 1,
+      "version": 4,
+      "sha256": "848501261400fdb1cd00b18a73a4917d1d88574673d43d3a78a2fcadc2e53ddd",
+      "file": "plugins/anizone.js",
+      "bytes": 3459
+    },
+    {
+      "id": "reanime",
+      "name": "ReAnime",
+      "kinds": [
+        "anime"
+      ],
+      "enabled": true,
+      "priority": 74,
+      "wave": 1,
+      "version": 4,
+      "sha256": "cc648da7275018580cf82a3fbdaa707b2e209fdeacbf811a19266b2b189e426e",
+      "file": "plugins/reanime.js",
+      "bytes": 5115
+    },
+    {
+      "id": "animegg",
+      "name": "AnimeGG",
+      "kinds": [
+        "anime"
+      ],
+      "enabled": true,
+      "priority": 70,
+      "wave": 1,
+      "version": 4,
+      "sha256": "fe50ad00dec618c6ce4919b5a90074d16e2fd53b83f64bc9292d588b9f1cda1b",
+      "file": "plugins/animegg.js",
+      "bytes": 3455
     }
   ],
   "bundle": {
     "file": "core.js",
-    "sha256": "b3a0b6094b901dc31f6dda9db1bbde19a8d04a2ff3e01d4b776f4fd63521291a",
-    "bytes": 870281
+    "sha256": "7ca46d1ac4bb0207bc0318958927bf15027044c0e405f815826a11ac012d80a6",
+    "bytes": 1156686
   }
 }

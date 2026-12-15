@@ -2,6 +2,8 @@
 import { Buffer } from "buffer";
 
 import cryptoShim from "./crypto.js";
+import { parse as parseHTML } from "node-html-parser";
+globalThis.__mzParseHTML = parseHTML;
 globalThis.Buffer = globalThis.Buffer || Buffer;
 
 globalThis.process.env = globalThis.process.env || {};

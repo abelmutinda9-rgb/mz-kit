@@ -193,6 +193,76 @@
       "needs": [
         "browser"
       ]
+    },
+    {
+      "id": "animeonsen",
+      "name": "AnimeOnsen",
+      "kinds": [
+        "anime"
+      ],
+      "enabled": true,
+      "priority": 88,
+      "wave": 1
+    },
+    {
+      "id": "anikoto",
+      "name": "Anikoto",
+      "kinds": [
+        "anime"
+      ],
+      "enabled": true,
+      "priority": 84,
+      "wave": 1
+    },
+    {
+      "id": "animepahe",
+      "name": "AnimePahe",
+      "kinds": [
+        "anime"
+      ],
+      "enabled": true,
+      "priority": 80,
+      "wave": 1
+    },
+    {
+      "id": "gojo",
+      "name": "Gojo",
+      "kinds": [
+        "anime"
+      ],
+      "enabled": true,
+      "priority": 78,
+      "wave": 1
+    },
+    {
+      "id": "anizone",
+      "name": "AniZone",
+      "kinds": [
+        "anime"
+      ],
+      "enabled": true,
+      "priority": 76,
+      "wave": 1
+    },
+    {
+      "id": "reanime",
+      "name": "ReAnime",
+      "kinds": [
+        "anime"
+      ],
+      "enabled": true,
+      "priority": 74,
+      "wave": 1
+    },
+    {
+      "id": "animegg",
+      "name": "AnimeGG",
+      "kinds": [
+        "anime"
+      ],
+      "enabled": true,
+      "priority": 70,
+      "wave": 1
     }
   ]
 }
