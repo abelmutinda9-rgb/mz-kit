@@ -57,15 +57,27 @@ data class MzChannel(
     val group: String?,
     val logo: String?,
     val sources: List<MzChannelSource>,
-    internal val raw: JSONObject,
+    /** "sports", "kids", "news", "movies", "entertainment", "documentary", "music", ... */
+    val category: String? = null,
+    /** ISO country code ("KE", "GB") or null for international channels. */
+    val country: String? = null,
+    val countryName: String? = null,
+    val language: String? = null,
+    /** The engine's own record; pass it back unchanged (e.g. to save and restore a channel). */
+    val raw: JSONObject,
 ) {
     companion object {
+        private fun JSONObject.str(k: String) = optString(k).ifEmpty { null }?.takeIf { it != "null" }
         fun from(o: JSONObject) = MzChannel(
             key = o.optString("key"),
             name = o.optString("name"),
-            group = o.optString("group").ifEmpty { null }.takeIf { it != "null" },
-            logo = o.optString("logo").ifEmpty { null }.takeIf { it != "null" },
+            group = o.str("group"),
+            logo = o.str("logo"),
             sources = o.optJSONArray("sources").mapObjects { MzChannelSource(it.optString("source"), it.optString("channelId")) },
+            category = o.str("category"),
+            country = o.str("country"),
+            countryName = o.str("countryName"),
+            language = o.str("language"),
             raw = o,
         )
     }
