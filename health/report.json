@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-15T01:13:49.195Z",
-  "release": 1,
+  "at": "2026-12-16T00:18:34.419Z",
+  "release": 3,
   "rows": [
     {
       "id": "moviebox",
@@ -9,7 +9,7 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 4664,
+      "ms": 4849,
       "status": "failing"
     },
     {
@@ -19,17 +19,17 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 94,
+      "ms": 116,
       "status": "failing"
     },
     {
       "id": "framex",
       "kind": "movie",
       "needs": [],
-      "links": 4,
-      "playable": 3,
+      "links": 1,
+      "playable": 1,
       "error": null,
-      "ms": 1742,
+      "ms": 3341,
       "status": "ok"
     },
     {
@@ -41,7 +41,7 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 2692,
+      "ms": 2542,
       "status": "needs-wasm"
     },
     {
@@ -51,7 +51,7 @@
       "links": 7,
       "playable": 2,
       "error": null,
-      "ms": 1772,
+      "ms": 6456,
       "status": "ok"
     },
     {
@@ -63,7 +63,7 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 688,
+      "ms": 457,
       "status": "needs-wasm"
     },
     {
@@ -75,7 +75,7 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 865,
+      "ms": 647,
       "status": "needs-wasm"
     },
     {
@@ -85,7 +85,7 @@
       "links": 1,
       "playable": 1,
       "error": null,
-      "ms": 1057,
+      "ms": 460,
       "status": "ok"
     },
     {
@@ -95,7 +95,7 @@
       "links": 2,
       "playable": 2,
       "error": null,
-      "ms": 6506,
+      "ms": 8587,
       "status": "ok"
     },
     {
@@ -105,7 +105,7 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 110,
+      "ms": 76,
       "status": "failing"
     },
     {
@@ -115,7 +115,7 @@
       "links": 0,
       "playable": 0,
       "error": "KAA: no search results for AniList 154587",
-      "ms": 989,
+      "ms": 607,
       "status": "failing"
     },
     {
@@ -125,7 +125,7 @@
       "links": 5,
       "playable": 3,
       "error": null,
-      "ms": 4288,
+      "ms": 2417,
       "status": "ok"
     },
     {
@@ -134,16 +134,16 @@
       "needs": [],
       "channels": 899,
       "links": 4,
-      "ms": 14516,
+      "ms": 16529,
       "status": "ok"
     },
     {
       "id": "huhu",
       "kind": "live",
       "needs": [],
-      "channels": 9802,
+      "channels": 9778,
       "links": 1,
-      "ms": 5093,
+      "ms": 4336,
       "status": "ok"
     },
     {
@@ -152,7 +152,7 @@
       "needs": [],
       "channels": 405,
       "links": 1,
-      "ms": 1227,
+      "ms": 888,
       "status": "ok"
     },
     {
@@ -161,8 +161,8 @@
       "needs": [
         "browser"
       ],
-      "channels": 139,
-      "ms": 616,
+      "channels": 150,
+      "ms": 794,
       "status": "ok"
     },
     {
@@ -172,7 +172,7 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 156,
+      "ms": 157,
       "status": "failing"
     },
     {
@@ -182,7 +182,7 @@
       "links": 3,
       "playable": 3,
       "error": null,
-      "ms": 2127,
+      "ms": 1425,
       "status": "ok"
     },
     {
@@ -192,7 +192,7 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 91,
+      "ms": 141,
       "status": "failing"
     },
     {
@@ -202,7 +202,7 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 207,
+      "ms": 614,
       "status": "failing"
     },
     {
@@ -212,7 +212,7 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 107,
+      "ms": 474,
       "status": "failing"
     },
     {
@@ -222,34 +222,127 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 825,
+      "ms": 802,
       "status": "failing"
     },
     {
       "id": "animegg",
       "kind": "anime",
       "needs": [],
-      "links": 0,
-      "playable": 0,
-      "error": "fetch failed: The operation was aborted due to timeout",
-      "ms": 22351,
-      "status": "failing"
+      "links": 4,
+      "playable": 3,
+      "error": null,
+      "ms": 1626,
+      "status": "ok"
     },
     {
       "id": "moviebox-live",
       "kind": "live",
       "needs": [],
-      "channels": 4310,
+      "channels": 4319,
       "links": 1,
-      "ms": 7768,
+      "ms": 5708,
       "status": "ok"
     },
     {
       "id": "espn",
       "kind": "scores",
       "needs": [],
-      "games": 187,
-      "ms": 1632,
+      "games": 166,
+      "ms": 1351,
+      "status": "ok"
+    },
+    {
+      "id": "vixsrc",
+      "kind": "movie",
+      "needs": [],
+      "links": 1,
+      "playable": 1,
+      "error": null,
+      "ms": 681,
+      "status": "ok"
+    },
+    {
+      "id": "vavoo",
+      "kind": "live",
+      "needs": [],
+      "channels": 9770,
+      "links": 1,
+      "ms": 4526,
+      "status": "ok"
+    },
+    {
+      "id": "hosts",
+      "kind": "embed",
+      "needs": [],
+      "ms": 0,
+      "status": "failing"
+    },
+    {
+      "id": "castletv",
+      "kind": "movie",
+      "needs": [],
+      "links": 4,
+      "playable": 3,
+      "error": null,
+      "ms": 1669,
+      "status": "ok"
+    },
+    {
+      "id": "dahmermovies",
+      "kind": "movie",
+      "needs": [],
+      "links": 0,
+      "playable": 0,
+      "error": null,
+      "ms": 66,
+      "status": "failing"
+    },
+    {
+      "id": "netmirror",
+      "kind": "movie",
+      "needs": [],
+      "links": 0,
+      "playable": 0,
+      "error": null,
+      "ms": 804,
+      "status": "failing"
+    },
+    {
+      "id": "streamflix",
+      "kind": "movie",
+      "needs": [],
+      "links": 0,
+      "playable": 0,
+      "error": null,
+      "ms": 92,
+      "status": "failing"
+    },
+    {
+      "id": "htsport",
+      "kind": "live",
+      "needs": [],
+      "channels": 34,
+      "links": 1,
+      "ms": 2412,
+      "status": "ok"
+    },
+    {
+      "id": "tvizle",
+      "kind": "live",
+      "needs": [],
+      "channels": 94,
+      "links": 0,
+      "ms": 9847,
+      "status": "ok"
+    },
+    {
+      "id": "freeshot",
+      "kind": "live",
+      "needs": [],
+      "channels": 319,
+      "links": 1,
+      "ms": 4925,
       "status": "ok"
     }
   ]
