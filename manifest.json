@@ -1,14 +1,14 @@
 {
   "schema": 2,
   "api": 2,
-  "release": 4,
+  "release": 5,
   "name": "Core",
-  "updated": "2026-12-16T09:21:47.041Z",
+  "updated": "2026-12-16T10:07:04.016Z",
   "minAppBuild": 5,
   "prelude": {
     "file": "prelude.js",
-    "sha256": "246b80d39399f6fa6686aeeb6392cc324a93ca2d42e912f5ef4b63e6344088d7",
-    "version": 15
+    "sha256": "061622c2f8aea44b8a49d14c5a95fababda6f5ecc743c2fbe87f802d804085f7",
+    "version": 16
   },
   "race": {
     "providerTimeoutMs": 6000,
@@ -29,10 +29,10 @@
       "enabled": true,
       "priority": 100,
       "wave": 1,
-      "version": 3,
-      "sha256": "c8f991abdb562a3614585fbed30e5294e90d8d805af157a73298b64f09132ca7",
+      "version": 4,
+      "sha256": "cc57eed0b5914b48ce4e3f1cd1b38ccb0523d94371cbe81e5340ffc08d2212ef",
       "file": "plugins/moviebox.js",
-      "bytes": 10870
+      "bytes": 11100
     },
     {
       "id": "vidrock",
@@ -143,10 +143,10 @@
       "enabled": true,
       "priority": 70,
       "wave": 2,
-      "version": 1,
-      "sha256": "dc65bea35cd52917053285d96c5b262d56fb2979170f2443562a765710787b66",
+      "version": 2,
+      "sha256": "8b24049a61dad2530c7ff71386f3f8da912cdfa348f41a7018d568f1880e8420",
       "file": "plugins/purstream.js",
-      "bytes": 7045
+      "bytes": 6552
     },
     {
       "id": "vidprime",
@@ -274,10 +274,10 @@
       "enabled": true,
       "priority": 88,
       "wave": 1,
-      "version": 4,
-      "sha256": "26be5f64900172e429af85611b81fd77e6f3fb22ecf04f6b61eaa01f60364515",
+      "version": 5,
+      "sha256": "5fc3a2f9fc8dca53a8bc78802b39658cfaa3e5cc245fbe97cd7554cf4d84b7e8",
       "file": "plugins/animeonsen.js",
-      "bytes": 3796
+      "bytes": 4091
     },
     {
       "id": "anikoto",
@@ -288,10 +288,10 @@
       "enabled": true,
       "priority": 84,
       "wave": 1,
-      "version": 4,
-      "sha256": "97b5ad26b0b85cc2968968d781458b5bd85a5d6af81ffcce2d14e9ef593f0645",
+      "version": 5,
+      "sha256": "be94f0a895e647a51cbfeeb47ea620af318a24e97efc876f4d836be5b7f937cb",
       "file": "plugins/anikoto.js",
-      "bytes": 7083
+      "bytes": 7378
     },
     {
       "id": "animepahe",
@@ -302,10 +302,10 @@
       "enabled": true,
       "priority": 80,
       "wave": 1,
-      "version": 4,
-      "sha256": "e294f795ae29dc1dfc9d1f0f3e0a696ce31939f79c4dc7038dd46a8c1d569111",
+      "version": 5,
+      "sha256": "a1c22b6dff737daffac656b779e16cd15904361d5eace90f40958aea3448b3b5",
       "file": "plugins/animepahe.js",
-      "bytes": 3947
+      "bytes": 4242
     },
     {
       "id": "gojo",
@@ -313,13 +313,14 @@
       "kinds": [
         "anime"
       ],
-      "enabled": true,
+      "enabled": false,
       "priority": 78,
       "wave": 1,
-      "version": 4,
-      "sha256": "c612b4699ade2998bdb7a7ab895ed1a2a14d7bf3dc55acb3c6eadf40973b40d1",
+      "note": "site offline (all domains unreachable, Dec 2026)",
+      "version": 5,
+      "sha256": "7b73578ecc876583e8f1d18dde9b66a75a4a1371675727235c493a980a824053",
       "file": "plugins/gojo.js",
-      "bytes": 3124
+      "bytes": 3419
     },
     {
       "id": "anizone",
@@ -330,10 +331,10 @@
       "enabled": true,
       "priority": 76,
       "wave": 1,
-      "version": 4,
-      "sha256": "848501261400fdb1cd00b18a73a4917d1d88574673d43d3a78a2fcadc2e53ddd",
+      "version": 5,
+      "sha256": "90bd9d304a54cecce3b0c1a612d88ee57e656d35a15f7d90bae3031082521243",
       "file": "plugins/anizone.js",
-      "bytes": 3459
+      "bytes": 3754
     },
     {
       "id": "reanime",
@@ -344,10 +345,10 @@
       "enabled": true,
       "priority": 74,
       "wave": 1,
-      "version": 4,
-      "sha256": "cc648da7275018580cf82a3fbdaa707b2e209fdeacbf811a19266b2b189e426e",
+      "version": 5,
+      "sha256": "fd5a4469d782f255594fcb20243124e7d861abff70636858fabe14de8ed1b22b",
       "file": "plugins/reanime.js",
-      "bytes": 5115
+      "bytes": 5410
     },
     {
       "id": "animegg",
@@ -358,10 +359,10 @@
       "enabled": true,
       "priority": 70,
       "wave": 1,
-      "version": 4,
-      "sha256": "fe50ad00dec618c6ce4919b5a90074d16e2fd53b83f64bc9292d588b9f1cda1b",
+      "version": 5,
+      "sha256": "1d5dd6936bbc3131e1f858fd45c6354880c0e6fe2ba0d8009aaa61993c1f4183",
       "file": "plugins/animegg.js",
-      "bytes": 3455
+      "bytes": 3750
     },
     {
       "id": "moviebox-live",
@@ -401,8 +402,8 @@
       "enabled": true,
       "priority": 72,
       "wave": 2,
-      "version": 1,
-      "sha256": "76dbe96d52ba9b851ac982d93597944efd8b9651e5e26caafe810e8872a0ff00",
+      "version": 2,
+      "sha256": "feadb299036c6bd462f17bb2863906bb1c2ecfba6038d79ada696138a5aeead6",
       "file": "plugins/vixsrc.js",
       "bytes": 4489
     },
@@ -415,8 +416,8 @@
       "enabled": true,
       "priority": 78,
       "wave": 1,
-      "version": 1,
-      "sha256": "d8417c47841afaeede5f4a1edd3e8fe4f9cf16c80d9a6fcc926ec6cfaf2c30a0",
+      "version": 2,
+      "sha256": "02198c3f06b16bc42ade34b5531c896f819f92000df112cec26216d53b044297",
       "file": "plugins/vavoo.js",
       "bytes": 4134
     },
@@ -429,8 +430,8 @@
       "enabled": true,
       "priority": 50,
       "wave": 1,
-      "version": 3,
-      "sha256": "a67022ee533b9396602d9d7092e9f6f1bb122009834f0d994774763ccafad693",
+      "version": 4,
+      "sha256": "2dfb7bd05eb5ccfc2a8410233bb89b12c6a2d03a81366383a8c0d810a39720d2",
       "file": "plugins/hosts.js",
       "bytes": 27601
     },
@@ -444,10 +445,10 @@
       "enabled": true,
       "priority": 74,
       "wave": 2,
-      "version": 1,
-      "sha256": "3b11910aa1f7b257b54df63e7523674bdff7cf399ddaf7e8dc190e3117cc9aac",
+      "version": 2,
+      "sha256": "28e91e529f8fd1f3d075146a4d43d99fd5c1595f76ee5ff1f998267e7042e71c",
       "file": "plugins/castletv.js",
-      "bytes": 9677
+      "bytes": 9311
     },
     {
       "id": "dahmermovies",
@@ -459,10 +460,10 @@
       "enabled": true,
       "priority": 58,
       "wave": 2,
-      "version": 1,
-      "sha256": "2a1146aee7f8704cf470b15e781b0c3a1ffe3a3cbe82184c90f57134bfa0514c",
+      "version": 2,
+      "sha256": "d2cefd9ef34ad855d2b81996d61b0ae793c81f313fe5f25ae66b81873da3885c",
       "file": "plugins/dahmermovies.js",
-      "bytes": 5305
+      "bytes": 5288
     },
     {
       "id": "netmirror",
@@ -474,10 +475,10 @@
       "enabled": true,
       "priority": 62,
       "wave": 2,
-      "version": 1,
-      "sha256": "cb8196c5f1926c505bec234ed6ff7d1df38a7b1f7bdcab859a83d4902937e0b7",
+      "version": 2,
+      "sha256": "864f44d011000e3c42c6afe7f33d581a009592c7fd8e4cefdfd0563ad608eccb",
       "file": "plugins/netmirror.js",
-      "bytes": 8182
+      "bytes": 7818
     },
     {
       "id": "streamflix",
@@ -535,12 +536,26 @@
       "sha256": "b8d1b6de3306c721e69eef859d438478d83bb952a2f49d6013d93b2c29740386",
       "file": "plugins/freeshot.js",
       "bytes": 27764
+    },
+    {
+      "id": "freetv",
+      "name": "Free TV (English)",
+      "kinds": [
+        "live"
+      ],
+      "enabled": true,
+      "priority": 40,
+      "wave": 2,
+      "version": 1,
+      "sha256": "94ae767870d60b02cd5c0d5812906ecf7fd9447c222bb3e77ca95e6912ceeec0",
+      "file": "plugins/freetv.js",
+      "bytes": 2075
     }
   ],
   "bundle": {
     "file": "core.js",
-    "sha256": "49a9f4a55107d7f322eec50913cbe869dead856af61ca4024b745e6b799d95a4",
-    "bytes": 1321674
+    "sha256": "3f09829052c36ec8f54df75b7b9fe34fc5f5e1be137ef3364c69760aca4f6e84",
+    "bytes": 1356802
   },
   "revoked": [],
   "signature": {
