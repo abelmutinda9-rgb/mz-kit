@@ -7,7 +7,37 @@
     "validateTimeoutMs": 3500,
     "cacheMinutes": 180
   },
-  "config": {},
+  "config": {
+    "profiles": {
+      "mozzatv": {
+        "note": "MOZZAtv: country-list (IPTV) sources show Kenya only; sports/event sources show everything; nothing from YouTube.",
+        "onlyCountries": {
+          "moviebox-live": [
+            "KE"
+          ],
+          "huhu": [
+            "KE"
+          ],
+          "vavoo": [
+            "KE"
+          ],
+          "freetv": [
+            "KE"
+          ],
+          "tvizle": [
+            "KE"
+          ]
+        },
+        "blockHosts": [
+          "youtube.com",
+          "youtu.be",
+          "youtube-nocookie.com",
+          "googlevideo.com",
+          "ytimg.com"
+        ]
+      }
+    }
+  },
   "plugins": [
     {
       "id": "moviebox",

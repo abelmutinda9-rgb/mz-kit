@@ -237,6 +237,32 @@
     return cfg.meta[id] ? cfg.meta[id].enabled !== false : true;
   };
   MZ.setSourceEnabled = (id, on) => { if (on == null) delete userToggles[id]; else userToggles[id] = !!on; return MZ.storage.set("mz:toggles", JSON.stringify(userToggles)).then(() => enabled(id)); };
+  // App profiles (sources.json config.profiles), e.g. "mozzatv":
+  //   { onlyCountries: { huhu: ["KE"] }, blockHosts: ["youtube.com"] }
+  // An app picks one with MZ.setProfile(name); it is changed remotely like any setting.
+  let profileName = null;
+  MZ.setProfile = (name) => { profileName = name || null; return MZ.profile(); };
+  MZ.profile = () => (profileName && ((cfg.config || {}).profiles || {})[profileName]) || null;
+  const srcAllowed = (s, country) => {
+    const pr = MZ.profile(); const only = pr && pr.onlyCountries && pr.onlyCountries[s.source];
+    return !only || (country && only.map((x) => String(x).toUpperCase()).includes(country));
+  };
+  const blockedHost = (url) => {
+    const pr = MZ.profile(); const hosts = (pr && pr.blockHosts) || [];
+    let h = ""; try { h = new URL(url).hostname.toLowerCase(); } catch (_) { h = String(url || "").toLowerCase(); }
+    return hosts.some((b) => h === b || h.endsWith("." + b) || (!h.includes(".") && h.includes(b)));
+  };
+  MZ._blockedHost = blockedHost;
+  const profiled = (list) => {
+    const pr = MZ.profile(); if (!pr || !pr.onlyCountries) return list;
+    const out = [];
+    for (const c of list) {
+      const sources = c.sources.filter((s) => srcAllowed(s, c.country));
+      if (!sources.length) continue;
+      out.push(sources.length === c.sources.length ? c : Object.assign({}, c, { sources, sourceCount: sources.length }));
+    }
+    return out;
+  };
   const ids = (kind, opts = {}) => Object.keys(plugins)
     .filter((id) => (plugins[id].kinds || []).includes(kind) && enabled(id) && (opts.all || needsMet(id)))
     .sort((a, b) => score(b) - score(a));
@@ -370,7 +396,7 @@
         const list = (res && res.streams) || [];
         record(job.id, list.length > 0, Date.now() - t0);
         list.forEach((s) => {
-          if (seen.has(s.url) || badUrls.has(s.url)) return; seen.add(s.url);
+          if (seen.has(s.url) || badUrls.has(s.url) || blockedHost(s.url)) return; seen.add(s.url);
           const item = Object.assign({ source: job.id, priority: prio(job.id), score: score(job.id), ms: Date.now() - t0 }, s);
           if (isPlaceholder(item)) { MZ.note(job.id, "placeholder"); return; }
           if (r.validate === false) return accept(item);
@@ -534,7 +560,7 @@
   }
   // Merged channel list. opts: { country, category, q, adult (default false), source, limit, offset, refresh }
   MZ.channels = async (opts = {}) => {
-    let list = await loadChannels(opts.refresh);
+    let list = profiled(await loadChannels(opts.refresh));
     if (!opts.adult) list = list.filter((c) => !c.adult);
     if (opts.country) { const cc = String(opts.country).toUpperCase(); list = list.filter((c) => c.country === cc); }
     if (opts.category) list = list.filter((c) => c.category === opts.category);
@@ -555,13 +581,13 @@
   MZ.searchChannels = (q, opts = {}) => MZ.channels(Object.assign({}, opts, { q }));
   // Countries and categories with counts, for building the channel browser.
   MZ.channelFilters = async (opts = {}) => {
-    const list = (await loadChannels(opts.refresh)).filter((c) => opts.adult || !c.adult);
+    const list = profiled(await loadChannels(opts.refresh)).filter((c) => opts.adult || !c.adult);
     const countries = {}, categories = {}, languages = {};
     list.forEach((c) => { const l = c.language || "other"; languages[l] = (languages[l] || 0) + 1; });
     list.forEach((c) => { const k = c.country || "INTL"; countries[k] = countries[k] || { code: k, name: c.countryName || null, count: 0 }; countries[k].count++; if (!countries[k].name && c.countryName) countries[k].name = c.countryName; categories[c.category] = (categories[c.category] || 0) + 1; });
     return { total: list.length, countries: Object.values(countries).sort((a, b) => b.count - a.count), categories, languages };
   };
-  MZ.channel = async (key) => (await loadChannels()).find((c) => c.key === key) || null;
+  MZ.channel = async (key) => profiled(await loadChannels()).find((c) => c.key === key) || null;
   // Now/next guide for a channel, when one of its sources has it.
   MZ.guide = async (channel) => {
     const ch = typeof channel === "string" ? await MZ.channel(channel) : channel; if (!ch) return null;
@@ -576,7 +602,7 @@
     const r = Object.assign({}, cfg.race, { providerTimeoutMs: cfg.race.providerTimeoutMs * 2, hardDeadlineMs: cfg.race.hardDeadlineMs + 4000, deep: true }, opts);
     const key = "live:" + (ch.key || ch.name);
     if (!opts.noCache) { const c = await cacheGet(key); if (c) return { ok: true, stream: c.streams[0], streams: c.streams, cached: true }; }
-    const jobs = (ch.sources || []).filter((s) => plugins[s.source] && enabled(s.source) && needsMet(s.source))
+    const jobs = (ch.sources || []).filter((s) => plugins[s.source] && enabled(s.source) && needsMet(s.source) && srcAllowed(s, ch.country))
       .map((s) => ({ id: s.source, run: () => MZ.run(s.source, { kind: "live", channelId: s.channelId }) }));
     const { first, all, session } = race(jobs, r, opts);
     all.then((streams) => cachePut(key, streams, r.liveCacheMinutes));

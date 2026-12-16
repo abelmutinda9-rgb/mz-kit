@@ -80,6 +80,10 @@ class MzKit private constructor(context: Context, private val manifestUrl: Strin
     private var webView: WebView? = null
     private var manifest: JSONObject = JSONObject()
 
+    /** App profile from the manifest's config.profiles (e.g. "mozzatv"). Survives engine updates. */
+    @Volatile var profile: String? = null
+        private set
+
     /** Shared HTTP client; reuse it for playback so cookies/connections are shared. */
     val http: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(10, TimeUnit.SECONDS)
@@ -134,6 +138,12 @@ class MzKit private constructor(context: Context, private val manifestUrl: Strin
     suspend fun channels(category: String? = null, country: String? = null, q: String? = null, adult: Boolean = false): List<MzChannel> {
         val o = JSONObject().put("adult", adult); category?.let { o.put("category", it) }; country?.let { o.put("country", it) }; q?.let { o.put("q", it) }
         return (js("MZ.channels", JSONArray().put(o), 60_000) as? JSONArray).mapObjects(MzChannel::from)
+    }
+
+    /** Use one of the manifest's app profiles (null = none). Channel lists and playback follow its rules. */
+    suspend fun setProfile(name: String?) {
+        profile = name
+        if (webView != null) js("MZ.setProfile", JSONArray().put(name ?: JSONObject.NULL), 5_000)
     }
 
     /** Category / country lists with counts, for filter chips. */
@@ -238,10 +248,12 @@ class MzKit private constructor(context: Context, private val manifestUrl: Strin
     private suspend fun boot(code: String) {
         val ready = CompletableDeferred<Unit>()
         val manifestJson = JSONObject.quote(manifest.toString())
+        val profileJson = profile?.let { JSONObject.quote(it) } ?: "null"
         val page = """<!doctype html><html><head><meta charset="utf-8">
             <script src="${HOST}core.js"></script>
             <script>
               MZ.configure(JSON.parse($manifestJson));
+              MZ.setProfile(${profileJson});
               window.__mzCall = function (id, fn, args) {
                 Promise.resolve().then(function () { return fn.apply(null, JSON.parse(args)); })
                   .then(function (v) { CoreAndroid.done(id, JSON.stringify({ ok: true, value: v === undefined ? null : v })); },

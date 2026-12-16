@@ -199,3 +199,21 @@ Rules for any player:
 2. If `unwrap` is true the pieces are video hidden inside images; unpack them (see `android/mzkit/.../Unwrap`), or use the MzKit player.
 3. If `drm` is set, pass `drm.licenseUrl`, `drm.headers` and the scheme to the phone's own Widevine/ClearKey.
 4. Links expire. If `refresh` is true or playback stops, call `MZ.play` again; then try `backups`.
+
+## App profiles
+
+`sources.json` → `config.profiles` holds per-app rules that change over the air:
+
+```json
+"profiles": {
+  "mozzatv": {
+    "onlyCountries": { "moviebox-live": ["KE"], "huhu": ["KE"], "vavoo": ["KE"], "freetv": ["KE"], "tvizle": ["KE"] },
+    "blockHosts": ["youtube.com", "youtu.be", "googlevideo.com"]
+  }
+}
+```
+
+- `onlyCountries`: from that source, only channels of those countries are listed and played. Sources not named keep everything.
+- `blockHosts`: streams on those hosts are never returned.
+
+JS: `MZ.setProfile("mozzatv")`. Kotlin: `MzKit.get(ctx).setProfile("mozzatv")` (kept across engine updates).
