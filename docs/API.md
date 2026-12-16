@@ -136,3 +136,66 @@ A stream can carry `drm`. The engine never unlocks Widevine itself; the app's pl
 - **Hidden video.** Some live sources (Matchora/HTSport, DaddyLive, PPV) send each video piece disguised as a PNG or WebP image. For live channels the engine now opens one real video piece while checking a link: dead pieces are dropped, and disguised ones get `live: { unwrap: true }`. `MzPlayer` then pulls the video out of the image (`Unwrap` in `MzPlayer.kt`, same methods as EasyProxy's server). An app using its own player must do the same, or it shows a black screen.
 - **Logos.** Channels whose source sends no logo get one from `dist/logos.json`, built from the public-domain iptv-org database by `tools/logos.mjs` on every build. The engine downloads it about once a week and keeps only the matches. Override the address with `config.logosUrl`.
 - **Language.** Every channel has `language` (from its country, e.g. `en`, `de`, `ar`, or null). `MZ.channels({ language: "en" })` keeps only English channels; `prefer` (default `"en"`, or `config.language`) lists those first, also in search. `MZ.channelFilters()` returns counts per language. `MzPlayer.play(..., languages = listOf("en"))` picks English audio and subtitles when a stream has several.
+
+## Catalog (no TMDB key)
+
+Movies and shows come from Cinemeta (Stremio's free catalog), schedules from TVmaze, anime from AniList. None need a key.
+
+```js
+const rows = await MZ.catalog.home({ kind: "movie" });   // [{ id, title, items }]
+const hits = await MZ.catalog.search("the office", { kind: "tv" });
+const show = await MZ.catalog.details("tv", "tt0386676"); // cast, trailers, seasons[].episodes[]
+await MZ.catalog.list("movie", "top", { genre: "Comedy", skip: 50 }); // "top" | "year" | "imdbRating"
+await MZ.catalog.schedule({ country: "KE" });              // what airs today
+await MZ.catalog.anime.trending(); // also popular, top, seasonal, search(q), details(id)
+const req = MZ.catalog.request(show, { season: 1, episode: 2 }); // ready for MZ.resolve / MZ.play
+```
+
+Each item has `imdbId`, `tmdbId` (when Cinemeta knows it), `title`, `year`, `runtime`, `poster`, `background`, `genres`, `rating`.
+
+## Getting the right title
+
+Always send what the poster knows: `imdbId` (best), `title`, `year`, and the right `kind` ("movie" / "tv").
+`MZ.resolve` fills in missing title, year and TMDB id from the IMDb id, and drops links a source reports
+for a different title, a year more than one off, or a film whose length is far from the expected runtime.
+Cached links are stored per id + year + dub, so one title can no longer show another's links.
+Anime title matches are strict (sequels, seasons, movies and OVAs must agree) and expire after 7 days.
+
+## Subtitles
+
+```js
+const subs = await MZ.subtitles({ kind: "movie", imdbId: "tt1375666" }, { languages: ["en", "sw"] });
+// [{ url, language, label, release, format: "srt", source: "opensubtitles" }]
+MZ.srtToVtt(srtText); // for players that need WebVTT
+```
+
+Free OpenSubtitles results through Stremio's public addon. `MZ.resolve(req, { subtitles: true })` adds them as `result.subtitles`.
+
+## Dubs and audio languages
+
+- Anime: `MZ.resolve({ kind: "anime", ..., dub: true })`. If no dub exists the result falls back to subtitles and says `fallback: "sub"` (turn off with `dubFallback: false`). Streams carry `audioType: "dub" | "sub"`.
+- Movies/TV: every HLS link that lists audio tracks gets `audio: [{ language, name, default }]`, `audioLanguages` and `textTracks`. Ask for a language with `req.audio = "en"` to sort those links first.
+- Streams carry `language` and `languageName` where known.
+
+## Live TV languages
+
+- Every channel has `language`, `sourceLanguages` (one channel can hold feeds in several languages), `family`, `languages` (all languages this channel exists in) and `versions` (the same channel in other countries/languages).
+- `MZ.channelLanguages(channel)` → `[{ language, name, key }]` for a language picker.
+- `MZ.resolveChannel(channel, { language: "en" })` plays the English feed or version first, others as backup; add `strict: true` for that language only.
+- `MZ.setLanguage("en")` saves the default; `MZ.getLanguage()` reads it.
+- Matches: `MZ.matchLanguages(match)` lists commentary languages found in stream names; `MZ.resolveMatch(match, { language: "en" })` tries those streams first.
+- New source `freetv`: free, legal channels from the public iptv-org lists (English, Kenya, Swahili), including Pluto TV and Samsung TV Plus.
+
+## Your own player: `MZ.play`
+
+```js
+const p = await MZ.play(item, { episode: 1, dub: true, language: "en" }); // item: catalog item, request, channel or match
+// p.stream = { url, type: "hls" | "dash" | "file", headers, unwrap, refresh, drm, language, audio, subtitles, ... }
+// p.backups = more links in order, p.subtitles = subtitle files
+```
+
+Rules for any player:
+1. Send `headers` on every request: the playlist, every video piece and every key.
+2. If `unwrap` is true the pieces are video hidden inside images; unpack them (see `android/mzkit/.../Unwrap`), or use the MzKit player.
+3. If `drm` is set, pass `drm.licenseUrl`, `drm.headers` and the scheme to the phone's own Widevine/ClearKey.
+4. Links expire. If `refresh` is true or playback stops, call `MZ.play` again; then try `backups`.

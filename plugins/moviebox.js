@@ -23,14 +23,20 @@ const PLAY_INFO_V2 = "/wefeed-mobile-bff/subject-api/play-info/v2";
 
 const norm = (s) => String(s || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/&/g, "and").replace(/[^a-z0-9]+/g, " ").trim();
 
+// Strict: exact title, or the same title plus a short suffix (e.g. "Dune Part Two"
+// for "Dune: Part Two"), and never a different year. Loose matches used to pick
+// the wrong film (sequels, remakes, "Inception: The Cobol Job").
 function score(item, req) {
   const want = req.kind === "movie" ? 1 : 2;
   if (item.subjectType !== want) return -1;
-  const a = norm(item.title).replace(/\s*(s\d+|season \d+).*$/, ""), b = norm(req.title);
+  const a = norm(item.title).replace(/\s*(s\d+|season \d+).*$/, "").replace(/\s*\[[^\]]*\]$/, ""), b = norm(req.title);
   let s = 0;
-  if (a === b) s += 100; else if (a.startsWith(b) || b.startsWith(a)) s += 60; else if (a.includes(b)) s += 30; else return -1;
+  if (a === b) s += 100;
+  else if ((a.startsWith(b) || b.startsWith(a)) && Math.abs(a.length - b.length) <= 4) s += 50;
+  else return -1;
   const y = parseInt(String(item.releaseDate || "").slice(0, 4), 10);
-  if (req.year && y) { const d = Math.abs(y - req.year); s += d === 0 ? 40 : d === 1 ? 20 : -40; }
+  if (req.year && y) { const d = Math.abs(y - req.year); if (req.kind === "movie" && d > 1) return -1; s += d === 0 ? 40 : d === 1 ? 20 : -30; }
+  else if (s < 100) return -1;
   return s;
 }
 
@@ -142,7 +148,8 @@ MZ.register({
     if (counts.full) MZ.note("moviebox", "full", counts.full);
     MZ.log("[moviebox]", item.title, "clip", counts.clip, "full", counts.full);
     const seen = new Set();
-    return out.filter((s) => !seen.has(s.url) && seen.add(s.url))
+    const match = { title: item.title, year: parseInt(String(item.releaseDate || "").slice(0, 4), 10) || null };
+    return out.filter((s) => !seen.has(s.url) && seen.add(s.url)).map((s) => Object.assign(s, { match: req.kind === "movie" ? match : null }))
       .sort((a, b) => (parseInt(b.quality) || 0) - (parseInt(a.quality) || 0));
   },
 });

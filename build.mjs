@@ -22,7 +22,7 @@ const libBuild = await build({ entryPoints: ["shims/lib.js"], bundle: true, form
 const polyBuild = await build({ entryPoints: ["runtime/polyfills.js"], bundle: true, format: "iife", platform: "neutral", mainFields: ["module", "main"],
   target: "es2020", minify: true, write: false, logLevel: "error" });
 const procBanner = "globalThis.process=globalThis.process||{env:{},browser:true,version:'v20.0.0',versions:{},platform:'android',nextTick:(f,...a)=>queueMicrotask(()=>f(...a)),cwd:()=>'/'};var process=globalThis.process;";
-const prelude = polyBuild.outputFiles[0].text + "\n" + readFileSync("runtime/prelude.js", "utf8") + "\n" + procBanner + "\n" + libBuild.outputFiles[0].text;
+const prelude = polyBuild.outputFiles[0].text + "\n" + readFileSync("runtime/prelude.js", "utf8") + "\n" + readFileSync("runtime/extras.js", "utf8") + "\n" + procBanner + "\n" + libBuild.outputFiles[0].text;
 writeFileSync("dist/prelude.js", prelude);
 console.log("prelude", (prelude.length/1024).toFixed(0)+" KB");
 const plugins = [];

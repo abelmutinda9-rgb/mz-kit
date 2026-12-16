@@ -1,6 +1,6 @@
 // From Inside4ndroid/TMDB-Embed-API (MIT, (c) 2025 Inside4ndroid). Unchanged except this line and the .cjs require paths.
 const axios = require('axios');
-const { getTmdbApiKey } = require('../utils/tmdbKey.cjs');
+const { getDetails } = require('../utils/tmdb.cjs');
 
 const DAHMER_MOVIES_API = 'https://a.111477.xyz';
 const DAHMER_WORKER_API = 'https://p.111477.xyz/bulk?u=';
@@ -57,23 +57,13 @@ async function fetchDirectory(title, year, season) {
 async function getDahmermoviesStreams(tmdbId, mediaType = 'movie', seasonNum = null, episodeNum = null) {
     console.log(`[DahmerMovies] Searching for ${mediaType} ${tmdbId}`);
 
-    const tmdbKey = getTmdbApiKey();
-    if (!tmdbKey) {
-        console.error('[DahmerMovies] No TMDB API key configured.');
-        return [];
-    }
-
     let title, year;
     try {
-        const type = mediaType === 'tv' ? 'tv' : 'movie';
-        const { data } = await axios.get(
-            `https://api.themoviedb.org/3/${type}/${tmdbId}?api_key=${tmdbKey}`,
-            { timeout: 8000 }
-        );
+        const data = await getDetails(mediaType === 'tv' ? 'tv' : 'movie', tmdbId);
         title = data.title || data.name || '';
         year = (data.release_date || data.first_air_date || '').substring(0, 4);
     } catch (err) {
-        console.error(`[DahmerMovies] TMDB lookup failed: ${err.message}`);
+        console.error(`[DahmerMovies] title lookup failed: ${err.message}`);
         return [];
     }
 

@@ -136,7 +136,7 @@
           url: s.url, type: s.type || (/\.m3u8/i.test(s.url) ? "hls" : "file"),
           quality: s.quality || s.label || "Auto", headers: s.headers || {},
           subtitles: s.subtitles || s.captions || [], size: s.size || null, duration: s.duration || null,
-          language: s.language || s.lang || null, audio: s.audio || null, live: s.live || null, drm: s.drm || null,
+          language: s.language || s.lang || null, audio: s.audio || null, live: s.live || null, drm: s.drm || null, match: s.match || null, audioType: s.audioType || null,
         })) };
       } catch (e) { return { ok: false, error: String((e && e.message) || e), streams: [] }; }
     },
@@ -303,6 +303,9 @@
         const t = (await r.text()).trimStart();
         if (!t.startsWith("#EXTM3U")) return { ok: false, why: "not a playlist" };
         if (!/#EXT-X-STREAM-INF|#EXTINF/i.test(t)) return { ok: false, why: "empty playlist" };
+        const tracks = (type) => [...t.matchAll(new RegExp("#EXT-X-MEDIA:[^\\n]*TYPE=" + type + "[^\\n]*", "g"))].map((m) => ({ language: ((m[0].match(/LANGUAGE="([^"]+)"/) || [])[1] || "").toLowerCase().slice(0, 2) || null, name: (m[0].match(/NAME="([^"]+)"/) || [])[1] || null, default: /DEFAULT=YES/.test(m[0]) }));
+        const au = tracks("AUDIO"), tx = tracks("SUBTITLES");
+        if (au.length) s.audio = au; if (tx.length) s.textTracks = tx;
         if (opts.deep) return await deepCheck(s, t, r.url || s.url, headers, ms);
         return { ok: true, why: "playlist" };
       }
@@ -319,7 +322,7 @@
 
   // ---- link cache (memory + phone storage) ---------------------------------
   const memCache = new Map();
-  const reqKey = (req) => [req.kind, req.tmdbId || req.anilistId || req.title || "", req.season || "", req.episode || "", req.channelKey || req.channelId || "", req.matchId || ""].join(":");
+  const reqKey = (req) => [req.kind, req.tmdbId || req.imdbId || req.anilistId || "", req.tmdbId || req.imdbId || req.anilistId ? "" : (req.title || "") + "(" + (req.year || "") + ")", req.season || "", req.episode || "", req.dub ? "dub" : "", req.channelKey || req.channelId || "", req.matchId || ""].join(":");
   const cacheGet = async (key) => {
     const now = Date.now(); let e = memCache.get(key);
     if (!e) { try { const raw = await MZ.storage.get("mz:c:" + key); if (raw) e = JSON.parse(raw); } catch (_) {} }
@@ -507,7 +510,7 @@
           if (!e) map.set(key, (e = { key, name: base || cleaned, country, countryName: c.countryName || null, category: c.category || categoryOf(base, c.group), adult: false, logo: c.logo || null, sources: [] }));
           if (!e.logo && c.logo) e.logo = c.logo;
           if (!e.countryName && c.countryName) e.countryName = c.countryName;
-          e.sources.push({ source: p.value.id, channelId: c.id, name: raw, group: c.group || null });
+          e.sources.push({ source: p.value.id, channelId: c.id, name: raw, group: c.group || null, language: c.language || null });
         });
       });
       // channels with no country fold into the single same-named channel that has one
@@ -521,6 +524,7 @@
         e.adult = e.category === "adult"; e.sourceCount = e.sources.length; e.language = LANG[e.country] || null;
         e.sources.sort((a, b) => score(b.source) - score(a.source)); return e;
       }).sort((a, b) => b.sourceCount - a.sourceCount || a.name.localeCompare(b.name));
+      if (MZ._annotate) { try { MZ._annotate(list); } catch (e) { MZ.log && MZ.log("annotate", String(e)); } }
       await fillLogos(list).catch(() => {});
       channelCache = { exp: Date.now() + hours * 3600000, list };
       MZ.storage.set("mz:channels", JSON.stringify(channelCache)).catch(() => {});
@@ -667,6 +671,8 @@
   };
   MZ.list = () => Object.keys(plugins).map((id) => ({ id, name: (cfg.meta[id] && cfg.meta[id].name) || id, kinds: plugins[id].kinds || [], priority: prio(id), enabled: enabled(id),
     needs: (cfg.meta[id] && cfg.meta[id].needs) || plugins[id].needs || [], usable: enabled(id) && needsMet(id), runs: needsMet(id) ? "engine" : "browser" }));
+  // Internals for runtime/extras.js (catalog, subtitles, languages, player helper).
+  Object.defineProperty(MZ, "_i", { enumerable: false, value: { race, ids, enabled, needsMet, plugins, cfg, cacheGet, cachePut, reqKey, loadChannels, nkey, LANG, withTimeout, loadStats, score, prio } });
   globalThis.MZ = MZ;
   globalThis.CORE = MZ;
 })();

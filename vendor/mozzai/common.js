@@ -45,17 +45,22 @@ export const norm = (s) => String(s || "").toLowerCase().normalize("NFKD").repla
   .replace(/&/g, "and").replace(/\b(the|season|part|cour)\b/g, " ").replace(/[^a-z0-9]+/g, " ").trim();
 export function bestMatch(results, titles, kindHint) {
   const want = titles.filter(Boolean).map(norm).filter(Boolean);
+  // Sequel / season markers that must not be ignored ("Attack on Titan Season 2", "Movie", "OVA").
+  const marks = (t) => (t.match(/\b(season \d+|\d+(st|nd|rd|th) season|part \d+|movie|film|ova|ona|special|specials|recap|\d+)\b/g) || []).join(" ");
   let best = null, bestScore = 0;
   for (const r of results || []) {
     const n = norm(r.name); if (!n) continue;
     let s = 0;
     for (const w of want) {
-      if (n === w) s = Math.max(s, 100);
-      else if (n.startsWith(w) || w.startsWith(n)) s = Math.max(s, 70 - Math.abs(n.length - w.length));
-      else if (n.includes(w) || w.includes(n)) s = Math.max(s, 40 - Math.abs(n.length - w.length) / 2);
+      let v = 0;
+      if (n === w) v = 100;
+      else if (n.startsWith(w) || w.startsWith(n)) v = 70 - Math.abs(n.length - w.length) * 1.5;
+      else if (n.includes(w) || w.includes(n)) v = 35 - Math.abs(n.length - w.length) / 2;
+      if (v && v < 100 && marks(n.replace(w, "")) !== marks(w.replace(n, ""))) v -= 35;
+      s = Math.max(s, v);
     }
     if (kindHint && /\bdub\b/i.test(r.name) !== !!kindHint.dub) s -= 5;
     if (s > bestScore) { bestScore = s; best = r; }
   }
-  return bestScore >= 30 ? best : null;
+  return bestScore >= 60 ? best : null;
 }

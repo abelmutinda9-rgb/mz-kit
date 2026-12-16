@@ -5,8 +5,8 @@
 import { mkdirSync, writeFileSync, readFileSync, existsSync } from "node:fs";
 import { createHost } from "./quickjs-host.mjs";
 const CASES = {
-  movie: { kind: "movie", tmdbId: 27205, title: "Inception", year: 2010 },
-  tv: { kind: "tv", tmdbId: 1396, title: "Breaking Bad", season: 1, episode: 1 },
+  movie: { kind: "movie", tmdbId: 27205, imdbId: "tt1375666", title: "Inception", year: 2010, runtime: 148 },
+  tv: { kind: "tv", tmdbId: 1396, imdbId: "tt0903747", title: "Breaking Bad", year: 2008, season: 1, episode: 1 },
   anime: { kind: "anime", anilistId: 154587, title: "Frieren: Beyond Journey's End", altTitles: ["Sousou no Frieren"], episode: 1 },
 };
 const v = (r) => (r && r.value !== undefined ? r.value : r);

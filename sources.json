@@ -227,9 +227,10 @@
       "kinds": [
         "anime"
       ],
-      "enabled": true,
+      "enabled": false,
       "priority": 78,
-      "wave": 1
+      "wave": 1,
+      "note": "site offline (all domains unreachable, Dec 2026)"
     },
     {
       "id": "anizone",
@@ -384,6 +385,16 @@
       ],
       "enabled": true,
       "priority": 45,
+      "wave": 2
+    },
+    {
+      "id": "freetv",
+      "name": "Free TV (English)",
+      "kinds": [
+        "live"
+      ],
+      "enabled": true,
+      "priority": 40,
       "wave": 2
     }
   ],

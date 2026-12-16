@@ -1,9 +1,4 @@
-const PUBLIC_TMDB_KEYS = [
-  "439c478a771f35c05022f9feabcca01c",
-  "1865f43a0549ca50d341dd9ab8b29f49",
-  "e763e003f57245b0d5f47f2e16d946cf",
-  "a0f3ec7ad97db59c00931e7a88a827da",
-];
+// No TMDB keys: titles come from the request (MZ.knownMeta, filled from the catalog) or Cinemeta.
 import { resolveImdbId } from "./subtitles.js";
 
 const BASE = "https://api.themoviedb.org/3";
@@ -231,36 +226,11 @@ async function fallbackTmdb(path, params = {}) {
   throw new Error(`Endpoint not supported in zero-key fallback mode: ${path}`);
 }
 
-export async function tmdb(path, params = {}, customKey = null) {
-  const key =
-    customKey ||
-    (typeof process !== "undefined" && process.env?.TMDB_API_KEY) ||
-    PUBLIC_TMDB_KEYS[0];
-
-  const url = new URL(BASE + path);
-  url.searchParams.set("api_key", key);
-  for (const [k, v] of Object.entries(params)) {
-    if (v != null) url.searchParams.set(k, v);
-  }
-
-  try {
-    const res = await fetch(url);
-    if (!res.ok) {
-      // Try next key if unauthorized or rate limited
-      if (res.status === 401 || res.status === 429) {
-        for (const backupKey of PUBLIC_TMDB_KEYS) {
-          if (backupKey === key) continue;
-          url.searchParams.set("api_key", backupKey);
-          const backupRes = await fetch(url);
-          if (backupRes.ok) return await backupRes.json();
-        }
-      }
-      return await fallbackTmdb(path, params);
-    }
-    return await res.json();
-  } catch (err) {
-    return await fallbackTmdb(path, params);
-  }
+export async function tmdb(path, params = {}) {
+  const m = path.match(/^\/(movie|tv)\/(\d+)$/);
+  const known = m && globalThis.MZ && MZ.knownMeta && MZ.knownMeta(m[1], m[2]);
+  if (known) return known;
+  return await fallbackTmdb(path, params);
 }
 
 /**

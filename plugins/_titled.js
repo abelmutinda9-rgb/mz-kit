@@ -6,15 +6,16 @@ import { bestMatch } from "../vendor/mozzai/common.js";
 // Apps can also call the steps directly with MZ.call(id, "search" | "episodes" | "streams", args).
 export function registerTitled(id, src) {
   const findAlias = async (req) => {
-    const key = "alias:" + id + ":" + (req.anilistId || req.title);
+    // v2 key: older cached aliases could point at the wrong show; entries now expire after 7 days.
+    const key = "alias2:" + id + ":" + (req.anilistId || req.title);
     const cached = await MZ.storage.get(key).catch(() => null);
-    if (cached) return cached;
+    try { const c = cached && JSON.parse(cached); if (c && c.alias && c.exp > Date.now()) return c.alias; } catch (_) {}
     const titles = [req.title, req.titleEnglish, req.titleRomaji, ...(req.altTitles || [])].filter(Boolean);
     if (src.byAnilist && req.anilistId) return String(req.anilistId);
     for (const t of [...new Set(titles)].slice(0, 3)) {
       const res = await src.search(t).catch(() => []);
       const hit = bestMatch(res, titles, req);
-      if (hit) { MZ.storage.set(key, hit.alias).catch(() => {}); return hit.alias; }
+      if (hit) { MZ.storage.set(key, JSON.stringify({ alias: hit.alias, exp: Date.now() + 7 * 86400000 })).catch(() => {}); return hit.alias; }
     }
     return null;
   };
