@@ -1,14 +1,14 @@
 {
   "schema": 2,
   "api": 2,
-  "release": 5,
+  "release": 6,
   "name": "Core",
-  "updated": "2026-12-16T10:07:04.016Z",
+  "updated": "2026-12-16T10:21:25.874Z",
   "minAppBuild": 5,
   "prelude": {
     "file": "prelude.js",
-    "sha256": "061622c2f8aea44b8a49d14c5a95fababda6f5ecc743c2fbe87f802d804085f7",
-    "version": 16
+    "sha256": "f42fd9c3bdb517bfa3d973ce8b42a19cd357826d2ed6003b76153cefd69c6cad",
+    "version": 17
   },
   "race": {
     "providerTimeoutMs": 6000,
@@ -17,7 +17,37 @@
     "validateTimeoutMs": 3500,
     "cacheMinutes": 180
   },
-  "config": {},
+  "config": {
+    "profiles": {
+      "mozzatv": {
+        "note": "MOZZAtv: country-list (IPTV) sources show Kenya only; sports/event sources show everything; nothing from YouTube.",
+        "onlyCountries": {
+          "moviebox-live": [
+            "KE"
+          ],
+          "huhu": [
+            "KE"
+          ],
+          "vavoo": [
+            "KE"
+          ],
+          "freetv": [
+            "KE"
+          ],
+          "tvizle": [
+            "KE"
+          ]
+        },
+        "blockHosts": [
+          "youtube.com",
+          "youtu.be",
+          "youtube-nocookie.com",
+          "googlevideo.com",
+          "ytimg.com"
+        ]
+      }
+    }
+  },
   "plugins": [
     {
       "id": "moviebox",
@@ -554,8 +584,8 @@
   ],
   "bundle": {
     "file": "core.js",
-    "sha256": "3f09829052c36ec8f54df75b7b9fe34fc5f5e1be137ef3364c69760aca4f6e84",
-    "bytes": 1356802
+    "sha256": "311e2707c3b183aebe2f4ffb0b7d9aa4ab50c63c73adb9e75b3a9b4e2d951614",
+    "bytes": 1358313
   },
   "revoked": [],
   "signature": {
