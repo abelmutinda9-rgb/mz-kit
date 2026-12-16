@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-16T00:18:34.419Z",
-  "release": 3,
+  "at": "2026-12-16T15:22:10.118Z",
+  "release": 7,
   "rows": [
     {
       "id": "moviebox",
@@ -9,7 +9,7 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 4849,
+      "ms": 4531,
       "status": "failing"
     },
     {
@@ -19,7 +19,7 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 116,
+      "ms": 166,
       "status": "failing"
     },
     {
@@ -29,7 +29,7 @@
       "links": 1,
       "playable": 1,
       "error": null,
-      "ms": 3341,
+      "ms": 424,
       "status": "ok"
     },
     {
@@ -41,7 +41,7 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 2542,
+      "ms": 4366,
       "status": "needs-wasm"
     },
     {
@@ -51,7 +51,7 @@
       "links": 7,
       "playable": 2,
       "error": null,
-      "ms": 6456,
+      "ms": 2341,
       "status": "ok"
     },
     {
@@ -63,7 +63,7 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 457,
+      "ms": 777,
       "status": "needs-wasm"
     },
     {
@@ -75,7 +75,7 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 647,
+      "ms": 787,
       "status": "needs-wasm"
     },
     {
@@ -85,18 +85,18 @@
       "links": 1,
       "playable": 1,
       "error": null,
-      "ms": 460,
+      "ms": 718,
       "status": "ok"
     },
     {
       "id": "vidprime",
       "kind": "movie",
       "needs": [],
-      "links": 2,
-      "playable": 2,
+      "links": 0,
+      "playable": 0,
       "error": null,
-      "ms": 8587,
-      "status": "ok"
+      "ms": 8000,
+      "status": "failing"
     },
     {
       "id": "xpass",
@@ -105,7 +105,7 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 76,
+      "ms": 75,
       "status": "failing"
     },
     {
@@ -115,7 +115,7 @@
       "links": 0,
       "playable": 0,
       "error": "KAA: no search results for AniList 154587",
-      "ms": 607,
+      "ms": 859,
       "status": "failing"
     },
     {
@@ -125,7 +125,7 @@
       "links": 5,
       "playable": 3,
       "error": null,
-      "ms": 2417,
+      "ms": 3232,
       "status": "ok"
     },
     {
@@ -134,16 +134,16 @@
       "needs": [],
       "channels": 899,
       "links": 4,
-      "ms": 16529,
+      "ms": 18551,
       "status": "ok"
     },
     {
       "id": "huhu",
       "kind": "live",
       "needs": [],
-      "channels": 9778,
+      "channels": 8802,
       "links": 1,
-      "ms": 4336,
+      "ms": 5327,
       "status": "ok"
     },
     {
@@ -152,7 +152,7 @@
       "needs": [],
       "channels": 405,
       "links": 1,
-      "ms": 888,
+      "ms": 1030,
       "status": "ok"
     },
     {
@@ -161,8 +161,8 @@
       "needs": [
         "browser"
       ],
-      "channels": 150,
-      "ms": 794,
+      "channels": 145,
+      "ms": 748,
       "status": "ok"
     },
     {
@@ -172,7 +172,7 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 157,
+      "ms": 313,
       "status": "failing"
     },
     {
@@ -182,7 +182,7 @@
       "links": 3,
       "playable": 3,
       "error": null,
-      "ms": 1425,
+      "ms": 1901,
       "status": "ok"
     },
     {
@@ -192,7 +192,7 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 141,
+      "ms": 135,
       "status": "failing"
     },
     {
@@ -202,7 +202,7 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 614,
+      "ms": 812,
       "status": "failing"
     },
     {
@@ -212,7 +212,7 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 474,
+      "ms": 307,
       "status": "failing"
     },
     {
@@ -222,7 +222,7 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 802,
+      "ms": 1246,
       "status": "failing"
     },
     {
@@ -232,24 +232,24 @@
       "links": 4,
       "playable": 3,
       "error": null,
-      "ms": 1626,
+      "ms": 4509,
       "status": "ok"
     },
     {
       "id": "moviebox-live",
       "kind": "live",
       "needs": [],
-      "channels": 4319,
+      "channels": 4434,
       "links": 1,
-      "ms": 5708,
+      "ms": 7243,
       "status": "ok"
     },
     {
       "id": "espn",
       "kind": "scores",
       "needs": [],
-      "games": 166,
-      "ms": 1351,
+      "games": 178,
+      "ms": 2776,
       "status": "ok"
     },
     {
@@ -259,16 +259,16 @@
       "links": 1,
       "playable": 1,
       "error": null,
-      "ms": 681,
+      "ms": 948,
       "status": "ok"
     },
     {
       "id": "vavoo",
       "kind": "live",
       "needs": [],
-      "channels": 9770,
+      "channels": 8786,
       "links": 1,
-      "ms": 4526,
+      "ms": 5344,
       "status": "ok"
     },
     {
@@ -285,7 +285,7 @@
       "links": 4,
       "playable": 3,
       "error": null,
-      "ms": 1669,
+      "ms": 2443,
       "status": "ok"
     },
     {
@@ -295,7 +295,7 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 66,
+      "ms": 158,
       "status": "failing"
     },
     {
@@ -305,7 +305,7 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 804,
+      "ms": 862,
       "status": "failing"
     },
     {
@@ -315,7 +315,7 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 92,
+      "ms": 174,
       "status": "failing"
     },
     {
@@ -324,16 +324,16 @@
       "needs": [],
       "channels": 34,
       "links": 1,
-      "ms": 2412,
+      "ms": 2115,
       "status": "ok"
     },
     {
       "id": "tvizle",
       "kind": "live",
       "needs": [],
-      "channels": 94,
+      "channels": 93,
       "links": 0,
-      "ms": 9847,
+      "ms": 7904,
       "status": "ok"
     },
     {
@@ -342,7 +342,16 @@
       "needs": [],
       "channels": 319,
       "links": 1,
-      "ms": 4925,
+      "ms": 5477,
+      "status": "ok"
+    },
+    {
+      "id": "freetv",
+      "kind": "live",
+      "needs": [],
+      "channels": 2969,
+      "links": 1,
+      "ms": 1924,
       "status": "ok"
     }
   ]
