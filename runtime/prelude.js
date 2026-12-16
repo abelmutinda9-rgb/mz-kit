@@ -599,7 +599,7 @@
     await loadStats();
     const ch = typeof channel === "string" ? await MZ.channel(channel) : channel;
     if (!ch) return { ok: false, streams: [], error: "unknown channel" };
-    const r = Object.assign({}, cfg.race, { providerTimeoutMs: cfg.race.providerTimeoutMs * 2, hardDeadlineMs: cfg.race.hardDeadlineMs + 4000, deep: true }, opts);
+    const r = Object.assign({}, cfg.race, { providerTimeoutMs: cfg.race.providerTimeoutMs * 2, hardDeadlineMs: cfg.race.hardDeadlineMs + 4000, deep: false, validate: false }, opts);
     const key = "live:" + (ch.key || ch.name);
     if (!opts.noCache) { const c = await cacheGet(key); if (c) return { ok: true, stream: c.streams[0], streams: c.streams, cached: true }; }
     const jobs = (ch.sources || []).filter((s) => plugins[s.source] && enabled(s.source) && needsMet(s.source) && srcAllowed(s, ch.country))
