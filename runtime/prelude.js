@@ -250,6 +250,45 @@
     if (s.duration && s.expectDuration && Number(s.duration) < Number(s.expectDuration) * 0.5) return "too-short";
     return null;
   };
+  // Live channels: a playlist can look fine while the video inside is dead or
+  // hidden in images (black screen). Look at one real video piece.
+  const magic = (b) => {
+    if (b.length < 12) return "tiny";
+    if (b[0] === 0x47) return "ts";
+    if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return "image";
+    if (b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 && b[8] === 0x57) return "image";
+    if ((b[0] === 0xff && b[1] === 0xd8) || (b[0] === 0x47 && b[1] === 0x49 && b[2] === 0x46) || (b[0] === 0x42 && b[1] === 0x4d)) return "image";
+    const box = String.fromCharCode(b[4], b[5], b[6], b[7]);
+    if (/ftyp|moof|styp|sidx|emsg|free/.test(box)) return "mp4";
+    if (b[0] === 0x49 && b[1] === 0x44 && b[2] === 0x33) return "id3";
+    if (b[0] === 0xff && (b[1] & 0xf0) === 0xf0) return "aac";
+    if (b[0] === 0x3c || b[0] === 0x7b) return "text";
+    return "other";
+  };
+  async function deepCheck(s, text, base, headers, ms) {
+    try {
+      const pick = (t) => t.split("\n").map((l) => l.trim()).filter((l) => l && !l.startsWith("#"));
+      let t = text, b = base;
+      if (/#EXT-X-STREAM-INF/i.test(t)) {
+        const v = pick(t)[0]; if (!v) return { ok: false, why: "no variant" };
+        const r = await fetch(new URL(v, b).href, { headers, timeout: ms });
+        if (r.status >= 400) return { ok: false, why: "variant HTTP " + r.status };
+        t = await r.text(); b = r.url || b;
+        if (!t.trimStart().startsWith("#EXTM3U")) return { ok: false, why: "variant not a playlist" };
+      }
+      if (/#EXT-X-KEY:METHOD=(AES-128|SAMPLE-AES)/i.test(t)) return { ok: true, why: "playlist (encrypted, not probed)" };
+      const segs = pick(t); if (!segs.length) return { ok: false, why: "no video pieces" };
+      const seg = new URL(segs[segs.length - 1], b).href;
+      const r = await fetch(seg, { headers: Object.assign({}, headers, { Range: "bytes=0-65535" }), timeout: ms });
+      if (r.status >= 400) return { ok: false, why: "video HTTP " + r.status };
+      const bytes = new Uint8Array(await r.arrayBuffer());
+      const kind = magic(bytes);
+      if (kind === "text") return { ok: false, why: "video is a web page" };
+      if (kind === "tiny") return { ok: false, why: "video empty" };
+      if (kind === "image" || kind === "other") s.live = Object.assign({}, s.live || {}, { unwrap: true });
+      return { ok: true, why: "video " + (kind === "other" ? "hidden" : kind) };
+    } catch (e) { return { ok: true, why: "playlist (video check timed out)" }; }
+  }
   MZ.validate = async (s, opts = {}) => {
     if (!s || !s.url) return { ok: false, why: "no url" };
     if (badUrls.has(s.url)) return { ok: false, why: "reported broken" };
@@ -264,6 +303,7 @@
         const t = (await r.text()).trimStart();
         if (!t.startsWith("#EXTM3U")) return { ok: false, why: "not a playlist" };
         if (!/#EXT-X-STREAM-INF|#EXTINF/i.test(t)) return { ok: false, why: "empty playlist" };
+        if (opts.deep) return await deepCheck(s, t, r.url || s.url, headers, ms);
         return { ok: true, why: "playlist" };
       }
       headers.Range = "bytes=0-2047";
@@ -332,7 +372,7 @@
           if (isPlaceholder(item)) { MZ.note(job.id, "placeholder"); return; }
           if (r.validate === false) return accept(item);
           checking++;
-          MZ.validate(item).then((v) => {
+          MZ.validate(item, { deep: !!r.deep }).then((v) => {
             item.checked = v.ok; item.check = v.why;
             if (v.ok) accept(item); else MZ.note(job.id, "badlink");
           }).finally(() => { checking--; maybeDone(); });
@@ -407,6 +447,44 @@
     return { base: name, cc: null };
   };
   const nkey = (n) => n.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/&/g, "and").replace(/[^a-z0-9]+/g, " ").trim();
+  // ---- logos for channels whose source sends none (iptv-org database, public domain)
+  const LOGOS_URL = "https://raw.githubusercontent.com/abelmutinda9-rgb/mz-kit/main/dist/logos.json";
+  const logoKey = (n) => String(n || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/sp0rt/g, "sport").replace(/&/g, "and").replace(/\(.*?\)|\[.*?\]/g, " ")
+    .replace(/\b(hd|fhd|uhd|sd|4k|hdr|tv|channel|television|\d{3,4}p|vip|plus)\b|\+/g, " ").replace(/[^a-z0-9]+/g, "");
+  const LOGO_COUNTRY_WORDS = /\s+(france|romania|poland|czech|cz|uk|usa|us|spain|espana|italy|italia|germany|deutschland|portugal|brasil|brazil|arg|argentina|mexico|mx|turkey|serbia|croatia|greece|netherlands|belgium|arabia|arab|ksa|mena|asia|africa|canada|australia|india|israel|hungary|bulgaria|slovakia|denmark|sweden|norway|finland|east|west|latam|latino)$/i;
+  // Main spoken language by country, so apps can show English channels first or only.
+  const LANG = { US: "en", GB: "en", IE: "en", AU: "en", NZ: "en", CA: "en", KE: "en", NG: "en", ZA: "en", GH: "en", UG: "en", TZ: "en", ZM: "en", ZW: "en", RW: "en", JM: "en", TT: "en", PH: "en", SG: "en", MT: "en",
+    DE: "de", AT: "de", CH: "de", FR: "fr", BE: "fr", ES: "es", MX: "es", AR: "es", CL: "es", CO: "es", PE: "es", VE: "es", DO: "es", EC: "es", LATAM: "es", IT: "it", PT: "pt", BR: "pt", NL: "nl", TR: "tr",
+    ARAB: "ar", AE: "ar", SA: "ar", QA: "ar", EG: "ar", MA: "ar", DZ: "ar", TN: "ar", IQ: "ar", JO: "ar", LB: "ar", KW: "ar", PL: "pl", RO: "ro", RU: "ru", UA: "uk", BG: "bg", GR: "el", HR: "hr", RS: "sr", BA: "bs", BALKANS: "sr",
+    AL: "sq", HU: "hu", CZ: "cs", SK: "sk", SE: "sv", DK: "da", NO: "no", FI: "fi", IL: "he", IR: "fa", IN: "hi", PK: "ur", ID: "id", MY: "ms", TH: "th", VN: "vi", CN: "zh", JP: "ja", KR: "ko" };
+  let logoMap = null; let logoLoading = null;
+  async function fillLogos(list) {
+    const missing = list.filter((e) => !e.logo);
+    if (!missing.length) return;
+    if (!logoMap) { try { const raw = await MZ.storage.get("mz:logos"); if (raw) logoMap = JSON.parse(raw); } catch (_) {} }
+    const unknown = (m) => missing.filter((e) => !(e.key in m.map)).length;
+    if (!logoMap || logoMap.exp < Date.now() || unknown(logoMap) > Math.max(50, missing.length * 0.05)) {
+      if (!logoLoading) logoLoading = (async () => {
+        const r = await fetch((cfg.config && cfg.config.logosUrl) || LOGOS_URL, { timeout: 30000 });
+        if (r.status >= 400) throw new Error("logos HTTP " + r.status);
+        const idx = await r.json();
+        const url = (i) => { const x = idx.urls[i]; const m = /^(\d+):/.exec(x); return m ? idx.prefixes[+m[1]] + x.slice(m[0].length) : x; };
+        const map = Object.assign({}, logoMap && logoMap.exp > Date.now() ? logoMap.map : {});
+        for (const e of missing) {
+          const s1 = e.name.replace(LOGO_COUNTRY_WORDS, ""); const s2 = s1.replace(/\s*\d+\s*$/, "");
+          const keys = [...new Set([logoKey(e.name), logoKey(s1), logoKey(s2)])].filter(Boolean);
+          let hit = null;
+          for (const k of keys) { const i = idx.c[k + "|" + (e.country || "")]; if (i !== undefined) { hit = i; break; } if (idx.n[k] !== undefined) { hit = idx.n[k]; break; } }
+          map[e.key] = hit === null ? 0 : url(hit);
+        }
+        logoMap = { exp: Date.now() + 7 * 86400000, map };
+        MZ.storage.set("mz:logos", JSON.stringify(logoMap)).catch(() => {});
+      })().finally(() => { logoLoading = null; });
+      try { await withTimeout(logoLoading, 8000); } catch (_) { logoLoading && logoLoading.then(() => fillLogos(list)).catch(() => {}); }
+    }
+    if (logoMap) for (const e of missing) { const l = logoMap.map[e.key]; if (l) e.logo = l; }
+  }
   let channelCache = null; let channelLoading = null;
   async function loadChannels(refresh) {
     const hours = cfg.race.channelListHours;
@@ -440,9 +518,10 @@
         if (none && withC.length === 1) { withC[0].sources.push(...none.sources); if (!withC[0].logo) withC[0].logo = none.logo; map.delete(none.key); }
       }
       const list = Array.from(map.values()).map((e) => {
-        e.adult = e.category === "adult"; e.sourceCount = e.sources.length;
+        e.adult = e.category === "adult"; e.sourceCount = e.sources.length; e.language = LANG[e.country] || null;
         e.sources.sort((a, b) => score(b.source) - score(a.source)); return e;
       }).sort((a, b) => b.sourceCount - a.sourceCount || a.name.localeCompare(b.name));
+      await fillLogos(list).catch(() => {});
       channelCache = { exp: Date.now() + hours * 3600000, list };
       MZ.storage.set("mz:channels", JSON.stringify(channelCache)).catch(() => {});
       return list;
@@ -455,11 +534,16 @@
     if (!opts.adult) list = list.filter((c) => !c.adult);
     if (opts.country) { const cc = String(opts.country).toUpperCase(); list = list.filter((c) => c.country === cc); }
     if (opts.category) list = list.filter((c) => c.category === opts.category);
+    // language: "en" or ["en","sw"] keeps only those; prefer (default "en", or config.language) puts them first.
+    const langs = (v) => (Array.isArray(v) ? v : String(v).split(",")).map((x) => String(x).trim().toLowerCase()).filter(Boolean);
+    if (opts.language) { const L = langs(opts.language); list = list.filter((c) => L.includes(c.language)); }
+    const prefer = langs(opts.prefer !== undefined ? opts.prefer || "" : (cfg.config && cfg.config.language) || "en");
+    if (prefer.length) list = list.map((c, i) => [prefer.includes(c.language) ? 0 : 1, i, c]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((x) => x[2]);
     if (opts.source) list = list.filter((c) => c.sources.some((s) => s.source === opts.source));
     if (opts.q) {
       const q = nkey(String(opts.q)); const words = q.split(" ").filter(Boolean);
       list = list.map((c) => { const n = nkey(c.name); const sc = n === q ? 3 : n.startsWith(q) ? 2 : words.every((w) => n.includes(w)) ? 1 : 0; return [sc, c]; })
-        .filter(([s]) => s > 0).sort((a, b) => b[0] - a[0] || b[1].sourceCount - a[1].sourceCount).map(([, c]) => c);
+        .filter(([s]) => s > 0).sort((a, b) => b[0] - a[0] || (prefer.includes(b[1].language) - prefer.includes(a[1].language)) || b[1].sourceCount - a[1].sourceCount).map(([, c]) => c);
     }
     if (opts.offset || opts.limit) list = list.slice(opts.offset || 0, (opts.offset || 0) + (opts.limit || list.length));
     return list;
@@ -468,9 +552,10 @@
   // Countries and categories with counts, for building the channel browser.
   MZ.channelFilters = async (opts = {}) => {
     const list = (await loadChannels(opts.refresh)).filter((c) => opts.adult || !c.adult);
-    const countries = {}, categories = {};
+    const countries = {}, categories = {}, languages = {};
+    list.forEach((c) => { const l = c.language || "other"; languages[l] = (languages[l] || 0) + 1; });
     list.forEach((c) => { const k = c.country || "INTL"; countries[k] = countries[k] || { code: k, name: c.countryName || null, count: 0 }; countries[k].count++; if (!countries[k].name && c.countryName) countries[k].name = c.countryName; categories[c.category] = (categories[c.category] || 0) + 1; });
-    return { total: list.length, countries: Object.values(countries).sort((a, b) => b.count - a.count), categories };
+    return { total: list.length, countries: Object.values(countries).sort((a, b) => b.count - a.count), categories, languages };
   };
   MZ.channel = async (key) => (await loadChannels()).find((c) => c.key === key) || null;
   // Now/next guide for a channel, when one of its sources has it.
@@ -484,7 +569,7 @@
     await loadStats();
     const ch = typeof channel === "string" ? await MZ.channel(channel) : channel;
     if (!ch) return { ok: false, streams: [], error: "unknown channel" };
-    const r = Object.assign({}, cfg.race, { providerTimeoutMs: cfg.race.providerTimeoutMs * 2, hardDeadlineMs: cfg.race.hardDeadlineMs + 4000 }, opts);
+    const r = Object.assign({}, cfg.race, { providerTimeoutMs: cfg.race.providerTimeoutMs * 2, hardDeadlineMs: cfg.race.hardDeadlineMs + 4000, deep: true }, opts);
     const key = "live:" + (ch.key || ch.name);
     if (!opts.noCache) { const c = await cacheGet(key); if (c) return { ok: true, stream: c.streams[0], streams: c.streams, cached: true }; }
     const jobs = (ch.sources || []).filter((s) => plugins[s.source] && enabled(s.source) && needsMet(s.source))
@@ -565,7 +650,7 @@
   // Every stream of one match raced.
   MZ.resolveMatch = async (match, opts = {}) => {
     await loadStats();
-    const r = Object.assign({}, cfg.race, { providerTimeoutMs: cfg.race.providerTimeoutMs * 2, hardDeadlineMs: cfg.race.hardDeadlineMs + 4000 }, opts);
+    const r = Object.assign({}, cfg.race, { providerTimeoutMs: cfg.race.providerTimeoutMs * 2, hardDeadlineMs: cfg.race.hardDeadlineMs + 4000, deep: true }, opts);
     // A stream ref may list several channels (channelIds); each becomes its own job, up to 4 per source.
     const refs = (match.streams || []).flatMap((s) => (Array.isArray(s.channelIds) ? s.channelIds.slice(0, opts.channelsPerSource || 4).map((c) => Object.assign({}, s, { channelId: c, channelIds: undefined })) : [s]));
     const jobs = refs.filter((s) => plugins[s.source] && enabled(s.source) && needsMet(s.source)).map((s) => ({ id: s.source, run: () => MZ.run(s.source, Object.assign({ kind: "live" }, s)) }));

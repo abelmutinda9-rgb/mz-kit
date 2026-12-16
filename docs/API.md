@@ -130,3 +130,9 @@ A stream can carry `drm`. The engine never unlocks Widevine itself; the app's pl
 - `htsport` — about 30 Italian sports channels; resolves Matchora, Freeshot and direct links inside.
 - `tvizle` — about 100 Turkish channels (most only play from Turkey).
 - `hosts` also resolves `freeshot.live`, `wideiptv.top`, `matchora.*`, `htsport.*`, `tvizle.*`, `raiplay.it` and `mediasetinfinity.mediaset.it` links.
+
+## Black screens, logos and language (live TV)
+
+- **Hidden video.** Some live sources (Matchora/HTSport, DaddyLive, PPV) send each video piece disguised as a PNG or WebP image. For live channels the engine now opens one real video piece while checking a link: dead pieces are dropped, and disguised ones get `live: { unwrap: true }`. `MzPlayer` then pulls the video out of the image (`Unwrap` in `MzPlayer.kt`, same methods as EasyProxy's server). An app using its own player must do the same, or it shows a black screen.
+- **Logos.** Channels whose source sends no logo get one from `dist/logos.json`, built from the public-domain iptv-org database by `tools/logos.mjs` on every build. The engine downloads it about once a week and keeps only the matches. Override the address with `config.logosUrl`.
+- **Language.** Every channel has `language` (from its country, e.g. `en`, `de`, `ar`, or null). `MZ.channels({ language: "en" })` keeps only English channels; `prefer` (default `"en"`, or `config.language`) lists those first, also in search. `MZ.channelFilters()` returns counts per language. `MzPlayer.play(..., languages = listOf("en"))` picks English audio and subtitles when a stream has several.

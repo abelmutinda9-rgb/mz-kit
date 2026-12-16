@@ -60,6 +60,15 @@ object MzPlayer {
         }
     }
 
+    /** When a stream has several audio or subtitle tracks, pick these languages first (default English). */
+    fun preferLanguages(player: ExoPlayer, languages: List<String> = listOf("en")) {
+        if (languages.isEmpty()) return
+        player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
+            .setPreferredAudioLanguages(*languages.toTypedArray())
+            .setPreferredTextLanguages(*languages.toTypedArray())
+            .build()
+    }
+
     /** ClearKey: keys come with the stream (kid -> key, hex), played locally by the phone. */
     private fun clearKeyManager(keys: Map<String, String>): DefaultDrmSessionManager {
         fun b64(hex: String): String = android.util.Base64.encodeToString(
@@ -76,7 +85,9 @@ object MzPlayer {
      * Plays the first link immediately and silently moves to the next one if it
      * fails, keeping the position. The user never sees a source list.
      */
-    fun play(player: ExoPlayer, streams: List<MzStream>, http: OkHttpClient = OkHttpClient(), startMs: Long = 0, onAllFailed: () -> Unit = {}): Player.Listener {
+    fun play(player: ExoPlayer, streams: List<MzStream>, http: OkHttpClient = OkHttpClient(), startMs: Long = 0,
+             languages: List<String> = listOf("en"), onAllFailed: () -> Unit = {}): Player.Listener {
+        preferLanguages(player, languages)
         var index = 0
         fun load(at: Long) {
             player.setMediaSource(mediaSource(streams[index], http), at)
@@ -96,9 +107,13 @@ object MzPlayer {
 }
 
 /**
- * Some live sources hide MPEG-TS video segments behind a fake image header.
- * This reads each segment and drops everything before the first real TS packet.
- * Playlists and normal segments pass through unchanged.
+ * Some live sources hide the MPEG-TS video inside images (PNG / WebP), so a
+ * normal player shows a black screen. This reads each piece and pulls the real
+ * video out. Same methods as EasyProxy's server (proxy_core.py):
+ * PNG iTXt "payload-N" chunks (Matchora), bytes after PNG IEND or in the WebP
+ * EXIF chunk (DaddyLive), TIKTIKPX / TIKTIKTSGZ / TIKTIKRAW payloads in the
+ * file or its pixels, and finally a scan for TS packets.
+ * Playlists and normal pieces pass through unchanged.
  */
 class UnwrapDataSource(private val upstream: DataSource) : DataSource {
     class Factory(private val base: DataSource.Factory) : DataSource.Factory {
@@ -124,20 +139,9 @@ class UnwrapDataSource(private val upstream: DataSource) : DataSource {
             }
         } finally { upstream.close() }
         val raw = out.toByteArray()
-        data = if (dataSpec.position == 0L) strip(raw) else raw
+        data = if (dataSpec.position == 0L) (Unwrap.ts(raw) ?: raw) else raw
         pos = 0
         return data.size.toLong()
-    }
-
-    private fun strip(b: ByteArray): ByteArray {
-        if (b.size < 400) return b
-        if (b[0] == 0x47.toByte() && b[188] == 0x47.toByte()) return b
-        if (String(b, 0, minOf(7, b.size)) == "#EXTM3U") return b
-        val limit = minOf(b.size - 377, 1 shl 16)
-        for (i in 0 until limit) {
-            if (b[i] == 0x47.toByte() && b[i + 188] == 0x47.toByte() && b[i + 376] == 0x47.toByte()) return b.copyOfRange(i, b.size)
-        }
-        return b
     }
 
     override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
@@ -151,4 +155,144 @@ class UnwrapDataSource(private val upstream: DataSource) : DataSource {
     override fun getUri(): Uri? = uri
     override fun getResponseHeaders(): Map<String, List<String>> = upstream.responseHeaders
     override fun close() { data = ByteArray(0); pos = 0 }
+}
+
+/** Pulls MPEG-TS out of image-wrapped live pieces. Returns null when there is nothing to change. */
+object Unwrap {
+    private fun u8(b: ByteArray, i: Int) = b[i].toInt() and 0xff
+    private fun be32(b: ByteArray, i: Int) = (u8(b, i) shl 24) or (u8(b, i + 1) shl 16) or (u8(b, i + 2) shl 8) or u8(b, i + 3)
+    private fun le32(b: ByteArray, i: Int) = u8(b, i) or (u8(b, i + 1) shl 8) or (u8(b, i + 2) shl 16) or (u8(b, i + 3) shl 24)
+    private fun isTs(b: ByteArray?) = b != null && b.size > 188 && u8(b, 0) == 0x47 && u8(b, 188) == 0x47
+    private fun startsWith(b: ByteArray, s: String) = b.size >= s.length && s.indices.all { u8(b, it) == s[it].code }
+    private fun find(b: ByteArray, pat: ByteArray, from: Int = 0): Int {
+        outer@ for (i in from..b.size - pat.size) { for (j in pat.indices) if (b[i + j] != pat[j]) continue@outer; return i }
+        return -1
+    }
+    private val PNG = byteArrayOf(0x89.toByte(), 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a)
+
+    fun ts(b: ByteArray): ByteArray? {
+        if (b.size < 400 || isTs(b) || startsWith(b, "#EXTM3U")) return null
+        if (startsWith(b, "RIFF") && b.size > 12 && String(b, 8, 4, Charsets.ISO_8859_1) == "WEBP") webpExif(b)?.let { return it }
+        if (b.size > 8 && b.copyOfRange(0, 8).contentEquals(PNG)) {
+            pngItxt(b)?.let { return it }
+            pngTrailing(b)?.let { return it }
+            pixels(b)?.let { p -> magics(p)?.let { return it }; scan(p)?.let { if (it.size > 188 * 4) return it } }
+        }
+        magics(b)?.let { return it }
+        return scan(b)
+    }
+
+    private fun pngItxt(b: ByteArray): ByteArray? {
+        var off = 8
+        val parts = ArrayList<Triple<Int, Int, ByteArray>>()
+        while (off + 12 <= b.size) {
+            val len = be32(b, off); val kind = String(b, off + 4, 4, Charsets.ISO_8859_1)
+            val s = off + 8; val e = s + len
+            if (len < 0 || e + 4 > b.size) break
+            if (kind == "iTXt") {
+                val chunk = b.copyOfRange(s, e)
+                val z = chunk.indexOf(0)
+                if (z > 8 && startsWith(chunk, "payload-")) try {
+                    val idx = String(chunk, 8, z - 8, Charsets.ISO_8859_1).toInt()
+                    val c = u8(chunk, z + 1)
+                    var z2 = -1; for (i in z + 3 until chunk.size) if (chunk[i].toInt() == 0) { z2 = i; break }
+                    var z3 = -1; if (z2 >= 0) for (i in z2 + 1 until chunk.size) if (chunk[i].toInt() == 0) { z3 = i; break }
+                    if (z3 >= 0) parts.add(Triple(idx, c, chunk.copyOfRange(z3 + 1, chunk.size)))
+                } catch (_: Exception) {}
+            }
+            if (kind == "IEND") break
+            off = e + 4
+        }
+        if (parts.isEmpty()) return null
+        parts.sortBy { it.first }
+        val all = ByteArrayOutputStream()
+        for ((_, c, d) in parts) all.write(if (c == 1) inflate(d) ?: return null else d)
+        return try { android.util.Base64.decode(all.toByteArray(), android.util.Base64.DEFAULT).takeIf { isTs(it) } } catch (_: Exception) { null }
+    }
+
+    private fun pngTrailing(b: ByteArray): ByteArray? {
+        var off = 8
+        while (off + 8 <= b.size) {
+            val len = be32(b, off); val kind = String(b, off + 4, 4, Charsets.ISO_8859_1)
+            if (len < 0 || len > b.size - off) return null
+            off += 12 + len
+            if (kind == "IEND") return if (off < b.size) b.copyOfRange(off, b.size).takeIf { isTs(it) } else null
+        }
+        return null
+    }
+
+    private fun webpExif(b: ByteArray): ByteArray? {
+        var off = 12
+        while (off + 8 <= b.size) {
+            val kind = String(b, off, 4, Charsets.ISO_8859_1); val len = le32(b, off + 4)
+            off += 8
+            if (len < 0 || off + len > b.size) return null
+            if (kind == "EXIF") return b.copyOfRange(off, off + len).takeIf { isTs(it) }
+            off += len + (len and 1)
+        }
+        return null
+    }
+
+    /** Image pixels as RGB bytes (some sources hide the video in the pixels). */
+    private fun pixels(b: ByteArray): ByteArray? = try {
+        val opts = android.graphics.BitmapFactory.Options().apply { inPreferredConfig = android.graphics.Bitmap.Config.ARGB_8888 }
+        val bmp = android.graphics.BitmapFactory.decodeByteArray(b, 0, b.size, opts)
+        if (bmp == null) null else {
+            val px = IntArray(bmp.width * bmp.height); bmp.getPixels(px, 0, bmp.width, 0, 0, bmp.width, bmp.height); bmp.recycle()
+            val out = ByteArray(px.size * 3)
+            for (i in px.indices) { val p = px[i]; out[i * 3] = (p shr 16).toByte(); out[i * 3 + 1] = (p shr 8).toByte(); out[i * 3 + 2] = p.toByte() }
+            out
+        }
+    } catch (_: Throwable) { null }
+
+    private fun magics(b: ByteArray): ByteArray? {
+        for (m in listOf("TIKTIKPX", "TIKTIKTSGZ")) {
+            val i = find(b, m.toByteArray()); if (i < 0) continue
+            val pay = b.copyOfRange(i + m.length, b.size)
+            val gz = when {
+                pay.size >= 6 && u8(pay, 4) == 0x1f && u8(pay, 5) == 0x8b -> { val l = be32(pay, 0); if (l in 2..pay.size - 4) pay.copyOfRange(4, 4 + l) else pay.copyOfRange(4, pay.size) }
+                pay.size >= 2 && u8(pay, 0) == 0x1f && u8(pay, 1) == 0x8b -> pay
+                else -> null
+            }
+            gunzip(gz)?.takeIf { isTs(it) }?.let { return it }
+        }
+        val r = find(b, "TIKTIKRAW".toByteArray())
+        if (r >= 0) b.copyOfRange(r + 9, b.size).takeIf { isTs(it) }?.let { return it }
+        return null
+    }
+
+    private fun syncAt(b: ByteArray, from: Int, packets: Int = 5): Int {
+        var i = from
+        while (i + 188 * (packets - 1) < b.size) {
+            if (u8(b, i) == 0x47 && (1 until packets).all { u8(b, i + 188 * it) == 0x47 }) return i
+            i++
+        }
+        return -1
+    }
+
+    /** First run of real TS packets; skips filler blocks between them. */
+    private fun scan(b: ByteArray): ByteArray? {
+        var p = syncAt(b, 0); if (p < 0) return null
+        val out = ByteArrayOutputStream()
+        while (p >= 0 && p + 188 <= b.size) {
+            while (p + 188 <= b.size && u8(b, p) == 0x47) { out.write(b, p, 188); p += 188 }
+            if (p + 188 > b.size) break
+            p = syncAt(b, p)
+        }
+        return out.toByteArray().takeIf { it.size > 188 }
+    }
+
+    private fun inflate(d: ByteArray): ByteArray? {
+        for (nowrap in listOf(false, true)) try {
+            val inf = java.util.zip.Inflater(nowrap); inf.setInput(d)
+            val out = ByteArrayOutputStream(); val buf = ByteArray(64 * 1024)
+            while (!inf.finished()) { val n = inf.inflate(buf); if (n == 0 && (inf.needsInput() || inf.needsDictionary())) break; out.write(buf, 0, n) }
+            inf.end(); if (out.size() > 0) return out.toByteArray()
+        } catch (_: Exception) {}
+        return null
+    }
+
+    private fun gunzip(d: ByteArray?): ByteArray? = if (d == null) null else try {
+        java.util.zip.GZIPInputStream(d.inputStream()).use { it.readBytes() }
+    } catch (_: Exception) { null }
 }

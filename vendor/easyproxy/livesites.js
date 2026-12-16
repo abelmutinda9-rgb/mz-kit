@@ -62,7 +62,8 @@ export async function matchora(url, referer = "https://htsport.me/") {
     try { const r = await req(api, { headers: { Referer: embed, Accept: "application/json, text/plain, */*" }, timeout: 8000 }); if (r.status === 200) { const d = JSON.parse(r.text); if (d && d.url) { stream = d.url; break; } } } catch (_) {}
   }
   if (!stream) throw new Error("matchora: no playback link");
-  return hls(stream.replace(/^https?:\/\/[^/]+/, relay), { Referer: base + "/", Origin: base }, "Matchora");
+  // Matchora hides its video inside PNG images: the player has to unwrap it.
+  return Object.assign(hls(stream.replace(/^https?:\/\/[^/]+/, relay), { Referer: base + "/", Origin: base }, "Matchora"), { live: { unwrap: true } });
 }
 
 // ---- HTSport ------------------------------------------------------------------
