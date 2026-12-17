@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-16T15:22:10.118Z",
+  "at": "2026-12-17T10:56:54.825Z",
   "release": 7,
   "rows": [
     {
@@ -9,7 +9,7 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 4531,
+      "ms": 4071,
       "status": "failing"
     },
     {
@@ -19,17 +19,17 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 166,
+      "ms": 98,
       "status": "failing"
     },
     {
       "id": "framex",
       "kind": "movie",
       "needs": [],
-      "links": 1,
-      "playable": 1,
+      "links": 4,
+      "playable": 3,
       "error": null,
-      "ms": 424,
+      "ms": 1437,
       "status": "ok"
     },
     {
@@ -41,7 +41,7 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 4366,
+      "ms": 2616,
       "status": "needs-wasm"
     },
     {
@@ -51,7 +51,7 @@
       "links": 7,
       "playable": 2,
       "error": null,
-      "ms": 2341,
+      "ms": 1659,
       "status": "ok"
     },
     {
@@ -63,7 +63,7 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 777,
+      "ms": 636,
       "status": "needs-wasm"
     },
     {
@@ -75,7 +75,7 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 787,
+      "ms": 671,
       "status": "needs-wasm"
     },
     {
@@ -85,7 +85,7 @@
       "links": 1,
       "playable": 1,
       "error": null,
-      "ms": 718,
+      "ms": 720,
       "status": "ok"
     },
     {
@@ -105,7 +105,7 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 75,
+      "ms": 117,
       "status": "failing"
     },
     {
@@ -115,7 +115,7 @@
       "links": 0,
       "playable": 0,
       "error": "KAA: no search results for AniList 154587",
-      "ms": 859,
+      "ms": 745,
       "status": "failing"
     },
     {
@@ -125,7 +125,7 @@
       "links": 5,
       "playable": 3,
       "error": null,
-      "ms": 3232,
+      "ms": 3354,
       "status": "ok"
     },
     {
@@ -134,16 +134,16 @@
       "needs": [],
       "channels": 899,
       "links": 4,
-      "ms": 18551,
+      "ms": 15976,
       "status": "ok"
     },
     {
       "id": "huhu",
       "kind": "live",
       "needs": [],
-      "channels": 8802,
+      "channels": 8617,
       "links": 1,
-      "ms": 5327,
+      "ms": 5042,
       "status": "ok"
     },
     {
@@ -152,7 +152,7 @@
       "needs": [],
       "channels": 405,
       "links": 1,
-      "ms": 1030,
+      "ms": 999,
       "status": "ok"
     },
     {
@@ -162,7 +162,7 @@
         "browser"
       ],
       "channels": 145,
-      "ms": 748,
+      "ms": 1063,
       "status": "ok"
     },
     {
@@ -172,7 +172,7 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 313,
+      "ms": 256,
       "status": "failing"
     },
     {
@@ -182,7 +182,7 @@
       "links": 3,
       "playable": 3,
       "error": null,
-      "ms": 1901,
+      "ms": 2110,
       "status": "ok"
     },
     {
@@ -192,7 +192,7 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 135,
+      "ms": 119,
       "status": "failing"
     },
     {
@@ -202,7 +202,7 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 812,
+      "ms": 825,
       "status": "failing"
     },
     {
@@ -212,7 +212,7 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 307,
+      "ms": 167,
       "status": "failing"
     },
     {
@@ -222,7 +222,7 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 1246,
+      "ms": 932,
       "status": "failing"
     },
     {
@@ -232,24 +232,24 @@
       "links": 4,
       "playable": 3,
       "error": null,
-      "ms": 4509,
+      "ms": 1400,
       "status": "ok"
     },
     {
       "id": "moviebox-live",
       "kind": "live",
       "needs": [],
-      "channels": 4434,
+      "channels": 4423,
       "links": 1,
-      "ms": 7243,
+      "ms": 11373,
       "status": "ok"
     },
     {
       "id": "espn",
       "kind": "scores",
       "needs": [],
-      "games": 178,
-      "ms": 2776,
+      "games": 177,
+      "ms": 1729,
       "status": "ok"
     },
     {
@@ -259,16 +259,16 @@
       "links": 1,
       "playable": 1,
       "error": null,
-      "ms": 948,
+      "ms": 851,
       "status": "ok"
     },
     {
       "id": "vavoo",
       "kind": "live",
       "needs": [],
-      "channels": 8786,
+      "channels": 8626,
       "links": 1,
-      "ms": 5344,
+      "ms": 4436,
       "status": "ok"
     },
     {
@@ -285,7 +285,7 @@
       "links": 4,
       "playable": 3,
       "error": null,
-      "ms": 2443,
+      "ms": 1856,
       "status": "ok"
     },
     {
@@ -295,7 +295,7 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 158,
+      "ms": 109,
       "status": "failing"
     },
     {
@@ -305,7 +305,7 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 862,
+      "ms": 740,
       "status": "failing"
     },
     {
@@ -315,7 +315,7 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 174,
+      "ms": 110,
       "status": "failing"
     },
     {
@@ -324,16 +324,16 @@
       "needs": [],
       "channels": 34,
       "links": 1,
-      "ms": 2115,
+      "ms": 2116,
       "status": "ok"
     },
     {
       "id": "tvizle",
       "kind": "live",
       "needs": [],
-      "channels": 93,
+      "channels": 92,
       "links": 0,
-      "ms": 7904,
+      "ms": 1313,
       "status": "ok"
     },
     {
@@ -342,16 +342,16 @@
       "needs": [],
       "channels": 319,
       "links": 1,
-      "ms": 5477,
+      "ms": 3923,
       "status": "ok"
     },
     {
       "id": "freetv",
       "kind": "live",
       "needs": [],
-      "channels": 2969,
+      "channels": 2978,
       "links": 1,
-      "ms": 1924,
+      "ms": 1096,
       "status": "ok"
     }
   ]
