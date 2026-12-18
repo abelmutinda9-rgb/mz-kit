@@ -185,7 +185,7 @@
         "live"
       ],
       "enabled": true,
-      "priority": 90,
+      "priority": 60,
       "wave": 1
     },
     {
@@ -195,7 +195,7 @@
         "live"
       ],
       "enabled": true,
-      "priority": 80,
+      "priority": 85,
       "wave": 1
     },
     {
@@ -205,7 +205,7 @@
         "live"
       ],
       "enabled": true,
-      "priority": 75,
+      "priority": 80,
       "wave": 1
     },
     {
@@ -299,7 +299,7 @@
         "live"
       ],
       "enabled": true,
-      "priority": 85,
+      "priority": 90,
       "wave": 1
     },
     {
@@ -330,7 +330,7 @@
         "live"
       ],
       "enabled": true,
-      "priority": 78,
+      "priority": 84,
       "wave": 1
     },
     {
@@ -403,7 +403,7 @@
       "kinds": [
         "live"
       ],
-      "enabled": true,
+      "enabled": false,
       "priority": 35,
       "wave": 2
     },
@@ -424,8 +424,8 @@
         "live"
       ],
       "enabled": true,
-      "priority": 40,
-      "wave": 2
+      "priority": 92,
+      "wave": 1
     }
   ],
   "revoked": []
