@@ -545,9 +545,9 @@
       "kinds": [
         "live"
       ],
-      "enabled": false,
-      "priority": 35,
-      "wave": 2,
+      "enabled": true,
+      "priority": 75,
+      "wave": 1,
       "version": 2,
       "sha256": "a9deac762ab3a1a92009e0fbcbf1e0ab0adf2fbbad5dcb0f0957ff288cd8b1e6",
       "file": "plugins/tvizle.js",

@@ -403,9 +403,9 @@
       "kinds": [
         "live"
       ],
-      "enabled": false,
-      "priority": 35,
-      "wave": 2
+      "enabled": true,
+      "priority": 75,
+      "wave": 1
     },
     {
       "id": "freeshot",
