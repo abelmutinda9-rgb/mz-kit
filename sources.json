@@ -40,17 +40,6 @@
   },
   "plugins": [
     {
-      "id": "moviebox",
-      "name": "MovieBox",
-      "kinds": [
-        "movie",
-        "tv"
-      ],
-      "enabled": true,
-      "priority": 100,
-      "wave": 1
-    },
-    {
       "id": "vidrock",
       "name": "VidRock",
       "kinds": [
@@ -62,15 +51,26 @@
       "wave": 1
     },
     {
-      "id": "framex",
-      "name": "FrameX",
+      "id": "vidprime",
+      "name": "VidPrime",
       "kinds": [
         "movie",
         "tv"
       ],
       "enabled": true,
-      "priority": 88,
-      "wave": 1
+      "priority": 65,
+      "wave": 2
+    },
+    {
+      "id": "xpass",
+      "name": "XPass",
+      "kinds": [
+        "movie",
+        "tv"
+      ],
+      "enabled": true,
+      "priority": 60,
+      "wave": 2
     },
     {
       "id": "vidlink",
@@ -98,34 +98,6 @@
       "wave": 1
     },
     {
-      "id": "autoembed",
-      "name": "AutoEmbed",
-      "kinds": [
-        "movie",
-        "tv"
-      ],
-      "enabled": true,
-      "priority": 78,
-      "wave": 1,
-      "needs": [
-        "wasm"
-      ]
-    },
-    {
-      "id": "vidsrc",
-      "name": "VidSrc",
-      "kinds": [
-        "movie",
-        "tv"
-      ],
-      "enabled": true,
-      "priority": 76,
-      "wave": 1,
-      "needs": [
-        "wasm"
-      ]
-    },
-    {
       "id": "purstream",
       "name": "PurStream",
       "kinds": [
@@ -137,55 +109,88 @@
       "wave": 2
     },
     {
-      "id": "vidprime",
-      "name": "VidPrime",
+      "id": "moviebox",
+      "name": "MovieBox",
       "kinds": [
         "movie",
         "tv"
       ],
       "enabled": true,
-      "priority": 65,
-      "wave": 2
+      "priority": 100,
+      "wave": 1
     },
     {
-      "id": "xpass",
-      "name": "XPass",
+      "id": "framex",
+      "name": "FrameX",
       "kinds": [
         "movie",
         "tv"
       ],
       "enabled": true,
-      "priority": 60,
+      "priority": 88,
+      "wave": 1
+    },
+    {
+      "id": "vixsrc",
+      "name": "VixSrc",
+      "kinds": [
+        "movie",
+        "tv"
+      ],
+      "enabled": true,
+      "priority": 72,
       "wave": 2
     },
     {
-      "id": "kickassanime",
-      "name": "KickAssAnime",
+      "id": "netmirror",
+      "name": "NetMirror",
       "kinds": [
-        "anime"
+        "movie",
+        "tv"
       ],
       "enabled": true,
-      "priority": 90,
+      "priority": 62,
+      "wave": 2
+    },
+    {
+      "id": "streamflix",
+      "name": "StreamFlix",
+      "kinds": [
+        "movie",
+        "tv"
+      ],
+      "enabled": true,
+      "priority": 56,
+      "wave": 2
+    },
+    {
+      "id": "hosts",
+      "name": "File hosts (EasyProxy)",
+      "kinds": [
+        "embed"
+      ],
+      "enabled": true,
+      "priority": 50,
       "wave": 1
     },
     {
-      "id": "animeheaven",
-      "name": "AnimeHeaven",
-      "kinds": [
-        "anime"
-      ],
-      "enabled": true,
-      "priority": 85,
-      "wave": 1
-    },
-    {
-      "id": "daddylive",
-      "name": "DaddyLive",
+      "id": "freetv",
+      "name": "Free TV (English)",
       "kinds": [
         "live"
       ],
       "enabled": true,
-      "priority": 60,
+      "priority": 92,
+      "wave": 1
+    },
+    {
+      "id": "moviebox-live",
+      "name": "MovieBox Live",
+      "kinds": [
+        "live"
+      ],
+      "enabled": true,
+      "priority": 90,
       "wave": 1
     },
     {
@@ -196,6 +201,16 @@
       ],
       "enabled": true,
       "priority": 85,
+      "wave": 1
+    },
+    {
+      "id": "vavoo",
+      "name": "Vavoo",
+      "kinds": [
+        "live"
+      ],
+      "enabled": true,
+      "priority": 84,
       "wave": 1
     },
     {
@@ -220,6 +235,87 @@
       "needs": [
         "browser"
       ]
+    },
+    {
+      "id": "espn",
+      "name": "ESPN scores",
+      "kinds": [
+        "scores"
+      ],
+      "enabled": true,
+      "priority": 50,
+      "wave": 1
+    },
+    {
+      "id": "htsport",
+      "name": "HTSport",
+      "kinds": [
+        "live"
+      ],
+      "enabled": true,
+      "priority": 40,
+      "wave": 2
+    },
+    {
+      "id": "castletv",
+      "name": "CastleTV",
+      "kinds": [
+        "movie",
+        "tv"
+      ],
+      "enabled": true,
+      "priority": 74,
+      "wave": 2
+    },
+    {
+      "id": "freeshot",
+      "name": "Freeshot",
+      "kinds": [
+        "live"
+      ],
+      "enabled": true,
+      "priority": 45,
+      "wave": 2
+    },
+    {
+      "id": "daddylive",
+      "name": "DaddyLive",
+      "kinds": [
+        "live"
+      ],
+      "enabled": true,
+      "priority": 60,
+      "wave": 1
+    },
+    {
+      "id": "tvizle",
+      "name": "TVizle",
+      "kinds": [
+        "live"
+      ],
+      "enabled": true,
+      "priority": 75,
+      "wave": 1
+    },
+    {
+      "id": "kickassanime",
+      "name": "KickAssAnime",
+      "kinds": [
+        "anime"
+      ],
+      "enabled": true,
+      "priority": 90,
+      "wave": 1
+    },
+    {
+      "id": "animeheaven",
+      "name": "AnimeHeaven",
+      "kinds": [
+        "anime"
+      ],
+      "enabled": true,
+      "priority": 85,
+      "wave": 1
     },
     {
       "id": "animeonsen",
@@ -252,17 +348,6 @@
       "wave": 1
     },
     {
-      "id": "gojo",
-      "name": "Gojo",
-      "kinds": [
-        "anime"
-      ],
-      "enabled": false,
-      "priority": 78,
-      "wave": 1,
-      "note": "site offline (all domains unreachable, Dec 2026)"
-    },
-    {
       "id": "anizone",
       "name": "AniZone",
       "kinds": [
@@ -293,66 +378,45 @@
       "wave": 1
     },
     {
-      "id": "moviebox-live",
-      "name": "MovieBox Live",
+      "id": "gojo",
+      "name": "Gojo",
       "kinds": [
-        "live"
+        "anime"
       ],
-      "enabled": true,
-      "priority": 90,
-      "wave": 1
+      "enabled": false,
+      "priority": 78,
+      "wave": 1,
+      "note": "site offline (all domains unreachable, Dec 2026)"
     },
     {
-      "id": "espn",
-      "name": "ESPN scores",
-      "kinds": [
-        "scores"
-      ],
-      "enabled": true,
-      "priority": 50,
-      "wave": 1
-    },
-    {
-      "id": "vixsrc",
-      "name": "VixSrc",
+      "id": "autoembed",
+      "name": "AutoEmbed",
       "kinds": [
         "movie",
         "tv"
       ],
-      "enabled": true,
-      "priority": 72,
-      "wave": 2
-    },
-    {
-      "id": "vavoo",
-      "name": "Vavoo",
-      "kinds": [
-        "live"
+      "enabled": false,
+      "priority": 78,
+      "wave": 1,
+      "needs": [
+        "wasm"
       ],
-      "enabled": true,
-      "priority": 84,
-      "wave": 1
+      "note": "Cloudflare Turnstile challenge blocks direct API requests"
     },
     {
-      "id": "hosts",
-      "name": "File hosts (EasyProxy)",
-      "kinds": [
-        "embed"
-      ],
-      "enabled": true,
-      "priority": 50,
-      "wave": 1
-    },
-    {
-      "id": "castletv",
-      "name": "CastleTV",
+      "id": "vidsrc",
+      "name": "VidSrc",
       "kinds": [
         "movie",
         "tv"
       ],
-      "enabled": true,
-      "priority": 74,
-      "wave": 2
+      "enabled": false,
+      "priority": 76,
+      "wave": 1,
+      "needs": [
+        "wasm"
+      ],
+      "note": "Cloudflare Turnstile challenge blocks direct API requests"
     },
     {
       "id": "dahmermovies",
@@ -361,71 +425,10 @@
         "movie",
         "tv"
       ],
-      "enabled": true,
+      "enabled": false,
       "priority": 58,
-      "wave": 2
-    },
-    {
-      "id": "netmirror",
-      "name": "NetMirror",
-      "kinds": [
-        "movie",
-        "tv"
-      ],
-      "enabled": true,
-      "priority": 62,
-      "wave": 2
-    },
-    {
-      "id": "streamflix",
-      "name": "StreamFlix",
-      "kinds": [
-        "movie",
-        "tv"
-      ],
-      "enabled": true,
-      "priority": 56,
-      "wave": 2
-    },
-    {
-      "id": "htsport",
-      "name": "HTSport",
-      "kinds": [
-        "live"
-      ],
-      "enabled": true,
-      "priority": 40,
-      "wave": 2
-    },
-    {
-      "id": "tvizle",
-      "name": "TVizle",
-      "kinds": [
-        "live"
-      ],
-      "enabled": true,
-      "priority": 75,
-      "wave": 1
-    },
-    {
-      "id": "freeshot",
-      "name": "Freeshot",
-      "kinds": [
-        "live"
-      ],
-      "enabled": true,
-      "priority": 45,
-      "wave": 2
-    },
-    {
-      "id": "freetv",
-      "name": "Free TV (English)",
-      "kinds": [
-        "live"
-      ],
-      "enabled": true,
-      "priority": 92,
-      "wave": 1
+      "wave": 2,
+      "note": "Cloudflare Turnstile challenge blocks stream playback"
     }
   ],
   "revoked": []

@@ -29,7 +29,7 @@ export async function framexExtract(type, tmdbId, season = 1, episode = 1) {
     for (const s of data.sources) {
       if (!s.url || typeof s.url !== "string" || seen.has(s.url)) continue;
       // Guarantee no embed iframe URLs: must look like an HLS/media link or API proxy
-      if (s.url.includes("/embed/") || s.url.includes("<iframe")) continue;
+      if (s.url.includes("/embed/") || s.url.includes("<iframe") || s.url.includes("/bumper") || s.url.includes("bumper.m3u8")) continue;
       seen.add(s.url);
 
       const quality = s.quality ? `${s.quality}` : "1080p";
