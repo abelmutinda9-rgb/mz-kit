@@ -1,17 +1,7 @@
 {
-  "at": "2026-12-20T10:05:54.314Z",
-  "release": 7,
+  "at": "2026-12-21T11:45:01.226Z",
+  "release": 8,
   "rows": [
-    {
-      "id": "moviebox",
-      "kind": "movie",
-      "needs": [],
-      "links": 0,
-      "playable": 0,
-      "error": null,
-      "ms": 4424,
-      "status": "failing"
-    },
     {
       "id": "vidrock",
       "kind": "movie",
@@ -19,18 +9,28 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 103,
+      "ms": 170,
       "status": "failing"
     },
     {
-      "id": "framex",
+      "id": "vidprime",
       "kind": "movie",
       "needs": [],
-      "links": 1,
-      "playable": 1,
+      "links": 3,
+      "playable": 3,
       "error": null,
-      "ms": 607,
+      "ms": 2359,
       "status": "ok"
+    },
+    {
+      "id": "xpass",
+      "kind": "movie",
+      "needs": [],
+      "links": 0,
+      "playable": 0,
+      "error": null,
+      "ms": 44,
+      "status": "failing"
     },
     {
       "id": "vidlink",
@@ -41,18 +41,283 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 2375,
+      "ms": 4036,
       "status": "needs-wasm"
     },
     {
       "id": "vidzee",
       "kind": "movie",
       "needs": [],
+      "links": 7,
+      "playable": 2,
+      "error": null,
+      "ms": 1622,
+      "status": "ok"
+    },
+    {
+      "id": "purstream",
+      "kind": "movie",
+      "needs": [],
+      "links": 1,
+      "playable": 1,
+      "error": null,
+      "ms": 498,
+      "status": "ok"
+    },
+    {
+      "id": "moviebox",
+      "kind": "movie",
+      "needs": [],
+      "links": 0,
+      "playable": 0,
+      "error": null,
+      "ms": 4257,
+      "status": "failing"
+    },
+    {
+      "id": "framex",
+      "kind": "movie",
+      "needs": [],
+      "links": 0,
+      "playable": 0,
+      "error": null,
+      "ms": 89,
+      "status": "failing"
+    },
+    {
+      "id": "vixsrc",
+      "kind": "movie",
+      "needs": [],
+      "links": 1,
+      "playable": 1,
+      "error": null,
+      "ms": 645,
+      "status": "ok"
+    },
+    {
+      "id": "netmirror",
+      "kind": "movie",
+      "needs": [],
+      "links": 0,
+      "playable": 0,
+      "error": null,
+      "ms": 768,
+      "status": "failing"
+    },
+    {
+      "id": "streamflix",
+      "kind": "movie",
+      "needs": [],
+      "links": 0,
+      "playable": 0,
+      "error": null,
+      "ms": 80,
+      "status": "failing"
+    },
+    {
+      "id": "hosts",
+      "kind": "embed",
+      "needs": [],
+      "ms": 0,
+      "status": "failing"
+    },
+    {
+      "id": "freetv",
+      "kind": "live",
+      "needs": [],
+      "channels": 2981,
+      "links": 1,
+      "ms": 1870,
+      "status": "ok"
+    },
+    {
+      "id": "moviebox-live",
+      "kind": "live",
+      "needs": [],
+      "channels": 4378,
+      "links": 1,
+      "ms": 7245,
+      "status": "ok"
+    },
+    {
+      "id": "huhu",
+      "kind": "live",
+      "needs": [],
+      "channels": 8772,
+      "links": 1,
+      "ms": 5533,
+      "status": "ok"
+    },
+    {
+      "id": "vavoo",
+      "kind": "live",
+      "needs": [],
+      "channels": 8860,
+      "links": 1,
+      "ms": 4902,
+      "status": "ok"
+    },
+    {
+      "id": "ss99",
+      "kind": "live",
+      "needs": [],
+      "channels": 405,
+      "links": 1,
+      "ms": 793,
+      "status": "ok"
+    },
+    {
+      "id": "ppv",
+      "kind": "live",
+      "needs": [
+        "browser"
+      ],
+      "channels": 92,
+      "ms": 735,
+      "status": "ok"
+    },
+    {
+      "id": "espn",
+      "kind": "scores",
+      "needs": [],
+      "games": 193,
+      "ms": 3003,
+      "status": "ok"
+    },
+    {
+      "id": "htsport",
+      "kind": "live",
+      "needs": [],
+      "channels": 0,
+      "ms": 41,
+      "status": "failing"
+    },
+    {
+      "id": "castletv",
+      "kind": "movie",
+      "needs": [],
+      "links": 4,
+      "playable": 3,
+      "error": null,
+      "ms": 1973,
+      "status": "ok"
+    },
+    {
+      "id": "freeshot",
+      "kind": "live",
+      "needs": [],
+      "channels": 319,
+      "links": 1,
+      "ms": 4052,
+      "status": "ok"
+    },
+    {
+      "id": "daddylive",
+      "kind": "live",
+      "needs": [],
+      "channels": 899,
+      "links": 4,
+      "ms": 18732,
+      "status": "ok"
+    },
+    {
+      "id": "tvizle",
+      "kind": "live",
+      "needs": [],
+      "channels": 95,
+      "links": 0,
+      "ms": 5000,
+      "status": "ok"
+    },
+    {
+      "id": "kickassanime",
+      "kind": "anime",
+      "needs": [],
+      "links": 0,
+      "playable": 0,
+      "error": "KAA: no search results for AniList 154587",
+      "ms": 591,
+      "status": "failing"
+    },
+    {
+      "id": "animeheaven",
+      "kind": "anime",
+      "needs": [],
+      "links": 5,
+      "playable": 3,
+      "error": null,
+      "ms": 2834,
+      "status": "ok"
+    },
+    {
+      "id": "animeonsen",
+      "kind": "anime",
+      "needs": [],
+      "links": 0,
+      "playable": 0,
+      "error": null,
+      "ms": 93,
+      "status": "failing"
+    },
+    {
+      "id": "anikoto",
+      "kind": "anime",
+      "needs": [],
       "links": 3,
       "playable": 3,
       "error": null,
-      "ms": 1871,
+      "ms": 1330,
       "status": "ok"
+    },
+    {
+      "id": "animepahe",
+      "kind": "anime",
+      "needs": [],
+      "links": 0,
+      "playable": 0,
+      "error": null,
+      "ms": 75,
+      "status": "failing"
+    },
+    {
+      "id": "anizone",
+      "kind": "anime",
+      "needs": [],
+      "links": 0,
+      "playable": 0,
+      "error": null,
+      "ms": 93,
+      "status": "failing"
+    },
+    {
+      "id": "reanime",
+      "kind": "anime",
+      "needs": [],
+      "links": 0,
+      "playable": 0,
+      "error": null,
+      "ms": 626,
+      "status": "failing"
+    },
+    {
+      "id": "animegg",
+      "kind": "anime",
+      "needs": [],
+      "links": 4,
+      "playable": 3,
+      "error": null,
+      "ms": 1888,
+      "status": "ok"
+    },
+    {
+      "id": "gojo",
+      "kind": "anime",
+      "needs": [],
+      "links": 0,
+      "playable": 0,
+      "error": null,
+      "ms": 625,
+      "status": "failing"
     },
     {
       "id": "autoembed",
@@ -63,7 +328,7 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 568,
+      "ms": 485,
       "status": "needs-wasm"
     },
     {
@@ -75,218 +340,8 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 620,
+      "ms": 464,
       "status": "needs-wasm"
-    },
-    {
-      "id": "purstream",
-      "kind": "movie",
-      "needs": [],
-      "links": 1,
-      "playable": 1,
-      "error": null,
-      "ms": 1129,
-      "status": "ok"
-    },
-    {
-      "id": "vidprime",
-      "kind": "movie",
-      "needs": [],
-      "links": 3,
-      "playable": 3,
-      "error": null,
-      "ms": 1958,
-      "status": "ok"
-    },
-    {
-      "id": "xpass",
-      "kind": "movie",
-      "needs": [],
-      "links": 0,
-      "playable": 0,
-      "error": null,
-      "ms": 84,
-      "status": "failing"
-    },
-    {
-      "id": "kickassanime",
-      "kind": "anime",
-      "needs": [],
-      "links": 0,
-      "playable": 0,
-      "error": "KAA: no search results for AniList 154587",
-      "ms": 852,
-      "status": "failing"
-    },
-    {
-      "id": "animeheaven",
-      "kind": "anime",
-      "needs": [],
-      "links": 5,
-      "playable": 3,
-      "error": null,
-      "ms": 3530,
-      "status": "ok"
-    },
-    {
-      "id": "daddylive",
-      "kind": "live",
-      "needs": [],
-      "channels": 899,
-      "links": 4,
-      "ms": 16292,
-      "status": "ok"
-    },
-    {
-      "id": "huhu",
-      "kind": "live",
-      "needs": [],
-      "channels": 8661,
-      "links": 1,
-      "ms": 4839,
-      "status": "ok"
-    },
-    {
-      "id": "ss99",
-      "kind": "live",
-      "needs": [],
-      "channels": 405,
-      "links": 1,
-      "ms": 1259,
-      "status": "ok"
-    },
-    {
-      "id": "ppv",
-      "kind": "live",
-      "needs": [
-        "browser"
-      ],
-      "channels": 103,
-      "ms": 753,
-      "status": "ok"
-    },
-    {
-      "id": "animeonsen",
-      "kind": "anime",
-      "needs": [],
-      "links": 0,
-      "playable": 0,
-      "error": null,
-      "ms": 151,
-      "status": "failing"
-    },
-    {
-      "id": "anikoto",
-      "kind": "anime",
-      "needs": [],
-      "links": 3,
-      "playable": 3,
-      "error": null,
-      "ms": 2199,
-      "status": "ok"
-    },
-    {
-      "id": "animepahe",
-      "kind": "anime",
-      "needs": [],
-      "links": 0,
-      "playable": 0,
-      "error": null,
-      "ms": 98,
-      "status": "failing"
-    },
-    {
-      "id": "gojo",
-      "kind": "anime",
-      "needs": [],
-      "links": 0,
-      "playable": 0,
-      "error": null,
-      "ms": 746,
-      "status": "failing"
-    },
-    {
-      "id": "anizone",
-      "kind": "anime",
-      "needs": [],
-      "links": 0,
-      "playable": 0,
-      "error": null,
-      "ms": 117,
-      "status": "failing"
-    },
-    {
-      "id": "reanime",
-      "kind": "anime",
-      "needs": [],
-      "links": 0,
-      "playable": 0,
-      "error": null,
-      "ms": 783,
-      "status": "failing"
-    },
-    {
-      "id": "animegg",
-      "kind": "anime",
-      "needs": [],
-      "links": 4,
-      "playable": 3,
-      "error": null,
-      "ms": 17096,
-      "status": "ok"
-    },
-    {
-      "id": "moviebox-live",
-      "kind": "live",
-      "needs": [],
-      "channels": 4395,
-      "links": 1,
-      "ms": 6400,
-      "status": "ok"
-    },
-    {
-      "id": "espn",
-      "kind": "scores",
-      "needs": [],
-      "games": 200,
-      "ms": 1889,
-      "status": "ok"
-    },
-    {
-      "id": "vixsrc",
-      "kind": "movie",
-      "needs": [],
-      "links": 1,
-      "playable": 1,
-      "error": null,
-      "ms": 738,
-      "status": "ok"
-    },
-    {
-      "id": "vavoo",
-      "kind": "live",
-      "needs": [],
-      "channels": 8698,
-      "links": 1,
-      "ms": 4840,
-      "status": "ok"
-    },
-    {
-      "id": "hosts",
-      "kind": "embed",
-      "needs": [],
-      "ms": 0,
-      "status": "failing"
-    },
-    {
-      "id": "castletv",
-      "kind": "movie",
-      "needs": [],
-      "links": 4,
-      "playable": 3,
-      "error": null,
-      "ms": 2097,
-      "status": "ok"
     },
     {
       "id": "dahmermovies",
@@ -295,64 +350,8 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 90,
+      "ms": 42,
       "status": "failing"
-    },
-    {
-      "id": "netmirror",
-      "kind": "movie",
-      "needs": [],
-      "links": 0,
-      "playable": 0,
-      "error": null,
-      "ms": 1151,
-      "status": "failing"
-    },
-    {
-      "id": "streamflix",
-      "kind": "movie",
-      "needs": [],
-      "links": 0,
-      "playable": 0,
-      "error": null,
-      "ms": 109,
-      "status": "failing"
-    },
-    {
-      "id": "htsport",
-      "kind": "live",
-      "needs": [],
-      "channels": 33,
-      "links": 1,
-      "ms": 2056,
-      "status": "ok"
-    },
-    {
-      "id": "tvizle",
-      "kind": "live",
-      "needs": [],
-      "channels": 92,
-      "links": 0,
-      "ms": 1410,
-      "status": "ok"
-    },
-    {
-      "id": "freeshot",
-      "kind": "live",
-      "needs": [],
-      "channels": 319,
-      "links": 1,
-      "ms": 3766,
-      "status": "ok"
-    },
-    {
-      "id": "freetv",
-      "kind": "live",
-      "needs": [],
-      "channels": 2948,
-      "links": 1,
-      "ms": 1160,
-      "status": "ok"
     }
   ]
 }
