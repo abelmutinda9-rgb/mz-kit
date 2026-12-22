@@ -1,14 +1,14 @@
 {
   "schema": 2,
   "api": 2,
-  "release": 8,
+  "release": 9,
   "name": "Core",
-  "updated": "2026-12-20T14:36:52.988Z",
+  "updated": "2026-12-22T09:08:02.484Z",
   "minAppBuild": 5,
   "prelude": {
     "file": "prelude.js",
-    "sha256": "f66451deb7b790672a14f5ec1d9d408cee9f7d68bed3aa719669d738379f7195",
-    "version": 18
+    "sha256": "89aea7ab777f03679f29eb036678af2204a280db5cfa767ceb2d27328f3f987e",
+    "version": 19
   },
   "race": {
     "providerTimeoutMs": 6000,
@@ -46,7 +46,51 @@
           "ytimg.com"
         ]
       }
-    }
+    },
+    "domains": {
+      "htsport": [
+        "https://htsport.ws",
+        "https://www.htsport.xyz",
+        "https://rabona.name",
+        "https://socceron.name",
+        "https://htsport.cc",
+        "https://htsport.org"
+      ],
+      "daddylive": [
+        "https://thedaddy.li",
+        "https://dlhd.dad",
+        "https://daddylive.dad",
+        "https://thedaddy.to",
+        "https://dlhd.sx"
+      ],
+      "tvizle": [
+        "https://tvizle.tr"
+      ],
+      "freeshot": [
+        "https://freeshot.live"
+      ],
+      "kickassanime": [
+        "https://kaa.al",
+        "https://kaa.lt"
+      ],
+      "reanime": [
+        "https://reanime.cz",
+        "https://reanime.to"
+      ],
+      "animepahe": [
+        "https://animepahe.su",
+        "https://animepahe.ru",
+        "https://animepahe.pw"
+      ]
+    },
+    "discover": {
+      "htsport": [
+        "https://rabona.name/",
+        "https://socceron.name/",
+        "https://htsport.ws/"
+      ]
+    },
+    "channelSnapshot": "https://raw.githubusercontent.com/abelmutinda9-rgb/mz-kit/main/health/channels.json"
   },
   "plugins": [
     {
@@ -152,10 +196,10 @@
       "enabled": true,
       "priority": 100,
       "wave": 1,
-      "version": 4,
-      "sha256": "cc57eed0b5914b48ce4e3f1cd1b38ccb0523d94371cbe81e5340ffc08d2212ef",
+      "version": 5,
+      "sha256": "0f1e8ae865698a4ddf0260f71ae5ee83b8f811176dae223eec3f35864a214552",
       "file": "plugins/moviebox.js",
-      "bytes": 11100
+      "bytes": 11447
     },
     {
       "id": "framex",
@@ -164,9 +208,10 @@
         "movie",
         "tv"
       ],
-      "enabled": true,
+      "enabled": false,
       "priority": 88,
       "wave": 1,
+      "note": "Off: returns a decoy clip; real stream is token-gated",
       "version": 2,
       "sha256": "298ee50b1d186e3727389c14ccca93ffb2f4e4323e850ab5415938551465010b",
       "file": "plugins/framex.js",
@@ -182,8 +227,8 @@
       "enabled": true,
       "priority": 72,
       "wave": 2,
-      "version": 2,
-      "sha256": "feadb299036c6bd462f17bb2863906bb1c2ecfba6038d79ada696138a5aeead6",
+      "version": 3,
+      "sha256": "78f65b58296d766162d93aa0850950941353b8611feaf899585fe30d14ae32fe",
       "file": "plugins/vixsrc.js",
       "bytes": 4489
     },
@@ -197,6 +242,8 @@
       "enabled": true,
       "priority": 62,
       "wave": 2,
+      "timeoutMs": 10000,
+      "validateTimeoutMs": 8000,
       "version": 2,
       "sha256": "864f44d011000e3c42c6afe7f33d581a009592c7fd8e4cefdfd0563ad608eccb",
       "file": "plugins/netmirror.js",
@@ -209,9 +256,10 @@
         "movie",
         "tv"
       ],
-      "enabled": true,
+      "enabled": false,
       "priority": 56,
       "wave": 2,
+      "note": "Off: all known servers are offline (DNS)",
       "version": 2,
       "sha256": "a99d460f885f6fae70d7d9f175d3d277fe9064d947c255fcc67f1d8c0a756e45",
       "file": "plugins/streamflix.js",
@@ -226,10 +274,10 @@
       "enabled": true,
       "priority": 50,
       "wave": 1,
-      "version": 4,
-      "sha256": "2dfb7bd05eb5ccfc2a8410233bb89b12c6a2d03a81366383a8c0d810a39720d2",
+      "version": 5,
+      "sha256": "046f53fc34b587883d19d8d5007f97b105da2d762d9f63ea60b9120d856a0ced",
       "file": "plugins/hosts.js",
-      "bytes": 27601
+      "bytes": 27592
     },
     {
       "id": "freetv",
@@ -282,8 +330,8 @@
       "enabled": true,
       "priority": 84,
       "wave": 1,
-      "version": 2,
-      "sha256": "02198c3f06b16bc42ade34b5531c896f819f92000df112cec26216d53b044297",
+      "version": 3,
+      "sha256": "997397c4f1b28e53454c4d624adc2228fb0b02878ad3701f93ed95e317014bcf",
       "file": "plugins/vavoo.js",
       "bytes": 4134
     },
@@ -341,10 +389,10 @@
       "enabled": true,
       "priority": 40,
       "wave": 2,
-      "version": 2,
-      "sha256": "05f2123fcd9138e9f4e99eca865debe7609f9ed1876e53f4cee87204ee20b89f",
+      "version": 3,
+      "sha256": "ce83f17cfb705f1f5810fc2f35f2dd8153ffb2b421361cdf1ff8907828ebb959",
       "file": "plugins/htsport.js",
-      "bytes": 27720
+      "bytes": 27972
     },
     {
       "id": "castletv",
@@ -370,10 +418,10 @@
       "enabled": true,
       "priority": 45,
       "wave": 2,
-      "version": 2,
-      "sha256": "b8d1b6de3306c721e69eef859d438478d83bb952a2f49d6013d93b2c29740386",
+      "version": 3,
+      "sha256": "4a9063466b10cc1df06f2071f766cde093ea6f0cc63451de533a451d25143f48",
       "file": "plugins/freeshot.js",
-      "bytes": 27764
+      "bytes": 3436
     },
     {
       "id": "daddylive",
@@ -384,10 +432,10 @@
       "enabled": true,
       "priority": 60,
       "wave": 1,
-      "version": 3,
-      "sha256": "d1b02372b5aceb5806fe7749390dde486435d4ab766d3864b43fbe330ad294ee",
+      "version": 4,
+      "sha256": "0b06f5cec2fb6e9199de4263049a4f76dacb86cf63650351921c79db1b1423c3",
       "file": "plugins/daddylive.js",
-      "bytes": 19052
+      "bytes": 19463
     },
     {
       "id": "tvizle",
@@ -398,10 +446,10 @@
       "enabled": true,
       "priority": 75,
       "wave": 1,
-      "version": 2,
-      "sha256": "a9deac762ab3a1a92009e0fbcbf1e0ab0adf2fbbad5dcb0f0957ff288cd8b1e6",
+      "version": 3,
+      "sha256": "3ed4ec215f66c6b4413b0c148234582ceed263dd34a394bf0602c9d54792bf25",
       "file": "plugins/tvizle.js",
-      "bytes": 27682
+      "bytes": 3133
     },
     {
       "id": "kickassanime",
@@ -412,10 +460,10 @@
       "enabled": true,
       "priority": 90,
       "wave": 1,
-      "version": 2,
-      "sha256": "e991faf830ecb77cddf6ef7b26b13f47e5cfa3a0e93b18662830de8bc6181e09",
+      "version": 3,
+      "sha256": "8dde2bae2f4ba820c642f7570bd56bc9de848db98c5709f7159b172edd0e5579",
       "file": "plugins/kickassanime.js",
-      "bytes": 21043
+      "bytes": 21169
     },
     {
       "id": "animeheaven",
@@ -440,8 +488,8 @@
       "enabled": true,
       "priority": 88,
       "wave": 1,
-      "version": 5,
-      "sha256": "5fc3a2f9fc8dca53a8bc78802b39658cfaa3e5cc245fbe97cd7554cf4d84b7e8",
+      "version": 6,
+      "sha256": "5d048e3b80d89aebbfb582c0c57500921b2543086f25be7db1ecfe155f8a6115",
       "file": "plugins/animeonsen.js",
       "bytes": 4091
     },
@@ -454,8 +502,8 @@
       "enabled": true,
       "priority": 84,
       "wave": 1,
-      "version": 5,
-      "sha256": "be94f0a895e647a51cbfeeb47ea620af318a24e97efc876f4d836be5b7f937cb",
+      "version": 6,
+      "sha256": "be9a7f76b9359605742ac2870e8157fd5d83f33267b74a58a053d8b2cd4a8605",
       "file": "plugins/anikoto.js",
       "bytes": 7378
     },
@@ -468,10 +516,10 @@
       "enabled": true,
       "priority": 80,
       "wave": 1,
-      "version": 5,
-      "sha256": "a1c22b6dff737daffac656b779e16cd15904361d5eace90f40958aea3448b3b5",
+      "version": 6,
+      "sha256": "d3027cc2b983269ec54cf26b36095043130ebffe40e2f97e9e3e8d11be23dbb8",
       "file": "plugins/animepahe.js",
-      "bytes": 4242
+      "bytes": 5060
     },
     {
       "id": "anizone",
@@ -482,10 +530,10 @@
       "enabled": true,
       "priority": 76,
       "wave": 1,
-      "version": 5,
-      "sha256": "90bd9d304a54cecce3b0c1a612d88ee57e656d35a15f7d90bae3031082521243",
+      "version": 6,
+      "sha256": "e9633d9d70cb2e6ff6d08e1a6b54412b1e711e8079bbafafc5061023cce90cc9",
       "file": "plugins/anizone.js",
-      "bytes": 3754
+      "bytes": 4359
     },
     {
       "id": "reanime",
@@ -496,10 +544,10 @@
       "enabled": true,
       "priority": 74,
       "wave": 1,
-      "version": 5,
-      "sha256": "fd5a4469d782f255594fcb20243124e7d861abff70636858fabe14de8ed1b22b",
+      "version": 6,
+      "sha256": "528c91948431df03f7e7c2b21094246fb4495b174320b74539b20d3cbaf2712e",
       "file": "plugins/reanime.js",
-      "bytes": 5410
+      "bytes": 5590
     },
     {
       "id": "animegg",
@@ -510,8 +558,8 @@
       "enabled": true,
       "priority": 70,
       "wave": 1,
-      "version": 5,
-      "sha256": "1d5dd6936bbc3131e1f858fd45c6354880c0e6fe2ba0d8009aaa61993c1f4183",
+      "version": 6,
+      "sha256": "455a8b0cf68c46838bcb03ec03e03cc7ce8e58592ecb24878c93b019c54ac0f1",
       "file": "plugins/animegg.js",
       "bytes": 3750
     },
@@ -525,8 +573,8 @@
       "priority": 78,
       "wave": 1,
       "note": "site offline (all domains unreachable, Dec 2026)",
-      "version": 5,
-      "sha256": "7b73578ecc876583e8f1d18dde9b66a75a4a1371675727235c493a980a824053",
+      "version": 6,
+      "sha256": "e4a46fb7891855a19ff1aaf6d8a2835235101b82b443e25c86180e0642fe229a",
       "file": "plugins/gojo.js",
       "bytes": 3419
     },
@@ -578,7 +626,7 @@
       "enabled": false,
       "priority": 58,
       "wave": 2,
-      "note": "Cloudflare Turnstile challenge blocks stream playback",
+      "note": "Off: files now redirect through a Cloudflare-protected worker that blocks non-browser requests",
       "version": 2,
       "sha256": "d2cefd9ef34ad855d2b81996d61b0ae793c81f313fe5f25ae66b81873da3885c",
       "file": "plugins/dahmermovies.js",
@@ -587,8 +635,8 @@
   ],
   "bundle": {
     "file": "core.js",
-    "sha256": "2af49a91f9cd3910d3c721de6d68682d9e3c2e252d230bc9b119f1055529101e",
-    "bytes": 1358481
+    "sha256": "a2bfcd597c96513a6bc38024810a02975b859fb1b3842d3207804589ac3a3008",
+    "bytes": 1318018
   },
   "revoked": [],
   "signature": {

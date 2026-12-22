@@ -1,0 +1,647 @@
+{
+  "schema": 2,
+  "api": 2,
+  "release": 9,
+  "name": "Core",
+  "updated": "2026-12-22T09:08:02.484Z",
+  "minAppBuild": 5,
+  "prelude": {
+    "file": "prelude.js",
+    "sha256": "89aea7ab777f03679f29eb036678af2204a280db5cfa767ceb2d27328f3f987e",
+    "version": 19
+  },
+  "race": {
+    "providerTimeoutMs": 6000,
+    "graceAfterFirstMs": 2500,
+    "hardDeadlineMs": 9000,
+    "validateTimeoutMs": 3500,
+    "cacheMinutes": 180
+  },
+  "config": {
+    "profiles": {
+      "mozzatv": {
+        "note": "MOZZAtv: country-list (IPTV) sources show Kenya only; sports/event sources show everything; nothing from YouTube.",
+        "onlyCountries": {
+          "moviebox-live": [
+            "KE"
+          ],
+          "huhu": [
+            "KE"
+          ],
+          "vavoo": [
+            "KE"
+          ],
+          "freetv": [
+            "KE"
+          ],
+          "tvizle": [
+            "KE"
+          ]
+        },
+        "blockHosts": [
+          "youtube.com",
+          "youtu.be",
+          "youtube-nocookie.com",
+          "googlevideo.com",
+          "ytimg.com"
+        ]
+      }
+    },
+    "domains": {
+      "htsport": [
+        "https://htsport.ws",
+        "https://www.htsport.xyz",
+        "https://rabona.name",
+        "https://socceron.name",
+        "https://htsport.cc",
+        "https://htsport.org"
+      ],
+      "daddylive": [
+        "https://thedaddy.li",
+        "https://dlhd.dad",
+        "https://daddylive.dad",
+        "https://thedaddy.to",
+        "https://dlhd.sx"
+      ],
+      "tvizle": [
+        "https://tvizle.tr"
+      ],
+      "freeshot": [
+        "https://freeshot.live"
+      ],
+      "kickassanime": [
+        "https://kaa.al",
+        "https://kaa.lt"
+      ],
+      "reanime": [
+        "https://reanime.cz",
+        "https://reanime.to"
+      ],
+      "animepahe": [
+        "https://animepahe.su",
+        "https://animepahe.ru",
+        "https://animepahe.pw"
+      ]
+    },
+    "discover": {
+      "htsport": [
+        "https://rabona.name/",
+        "https://socceron.name/",
+        "https://htsport.ws/"
+      ]
+    },
+    "channelSnapshot": "https://raw.githubusercontent.com/abelmutinda9-rgb/mz-kit/main/health/channels.json"
+  },
+  "plugins": [
+    {
+      "id": "vidrock",
+      "name": "VidRock",
+      "kinds": [
+        "movie",
+        "tv"
+      ],
+      "enabled": true,
+      "priority": 90,
+      "wave": 1,
+      "version": 1,
+      "sha256": "dad11b0df2b5fedd2a307ec8deeba514b42f50d8d8a0d030d9e001faea9fdf7f",
+      "file": "plugins/vidrock.js",
+      "bytes": 3719
+    },
+    {
+      "id": "vidprime",
+      "name": "VidPrime",
+      "kinds": [
+        "movie",
+        "tv"
+      ],
+      "enabled": true,
+      "priority": 65,
+      "wave": 2,
+      "version": 1,
+      "sha256": "3fe5a10db57634c454bbe8005398d3c400d7edc51d46547b40b6e1ecd386e5cd",
+      "file": "plugins/vidprime.js",
+      "bytes": 1162
+    },
+    {
+      "id": "xpass",
+      "name": "XPass",
+      "kinds": [
+        "movie",
+        "tv"
+      ],
+      "enabled": true,
+      "priority": 60,
+      "wave": 2,
+      "version": 1,
+      "sha256": "f129cbd95124306dfced6ba8054f8da42701896f6d33a89b79a6ba77da0b12dd",
+      "file": "plugins/xpass.js",
+      "bytes": 4400
+    },
+    {
+      "id": "vidlink",
+      "name": "VidLink",
+      "kinds": [
+        "movie",
+        "tv"
+      ],
+      "enabled": true,
+      "priority": 85,
+      "wave": 1,
+      "needs": [
+        "wasm"
+      ],
+      "version": 1,
+      "sha256": "4ce518a1aae152605c7bd16c24aac3eb057f68a5f3f9a073332c4b4f5162a723",
+      "file": "plugins/vidlink.js",
+      "bytes": 4053
+    },
+    {
+      "id": "vidzee",
+      "name": "VidZee",
+      "kinds": [
+        "movie",
+        "tv"
+      ],
+      "enabled": true,
+      "priority": 80,
+      "wave": 1,
+      "version": 1,
+      "sha256": "7afa036a839dafcacf0567aa011c8f57b5ce11a25cf349d5aac9c82084709c05",
+      "file": "plugins/vidzee.js",
+      "bytes": 2519
+    },
+    {
+      "id": "purstream",
+      "name": "PurStream",
+      "kinds": [
+        "movie",
+        "tv"
+      ],
+      "enabled": true,
+      "priority": 70,
+      "wave": 2,
+      "version": 2,
+      "sha256": "8b24049a61dad2530c7ff71386f3f8da912cdfa348f41a7018d568f1880e8420",
+      "file": "plugins/purstream.js",
+      "bytes": 6552
+    },
+    {
+      "id": "moviebox",
+      "name": "MovieBox",
+      "kinds": [
+        "movie",
+        "tv"
+      ],
+      "enabled": true,
+      "priority": 100,
+      "wave": 1,
+      "version": 5,
+      "sha256": "0f1e8ae865698a4ddf0260f71ae5ee83b8f811176dae223eec3f35864a214552",
+      "file": "plugins/moviebox.js",
+      "bytes": 11447
+    },
+    {
+      "id": "framex",
+      "name": "FrameX",
+      "kinds": [
+        "movie",
+        "tv"
+      ],
+      "enabled": false,
+      "priority": 88,
+      "wave": 1,
+      "note": "Off: returns a decoy clip; real stream is token-gated",
+      "version": 2,
+      "sha256": "298ee50b1d186e3727389c14ccca93ffb2f4e4323e850ab5415938551465010b",
+      "file": "plugins/framex.js",
+      "bytes": 1422
+    },
+    {
+      "id": "vixsrc",
+      "name": "VixSrc",
+      "kinds": [
+        "movie",
+        "tv"
+      ],
+      "enabled": true,
+      "priority": 72,
+      "wave": 2,
+      "version": 3,
+      "sha256": "78f65b58296d766162d93aa0850950941353b8611feaf899585fe30d14ae32fe",
+      "file": "plugins/vixsrc.js",
+      "bytes": 4489
+    },
+    {
+      "id": "netmirror",
+      "name": "NetMirror",
+      "kinds": [
+        "movie",
+        "tv"
+      ],
+      "enabled": true,
+      "priority": 62,
+      "wave": 2,
+      "timeoutMs": 10000,
+      "validateTimeoutMs": 8000,
+      "version": 2,
+      "sha256": "864f44d011000e3c42c6afe7f33d581a009592c7fd8e4cefdfd0563ad608eccb",
+      "file": "plugins/netmirror.js",
+      "bytes": 7818
+    },
+    {
+      "id": "streamflix",
+      "name": "StreamFlix",
+      "kinds": [
+        "movie",
+        "tv"
+      ],
+      "enabled": false,
+      "priority": 56,
+      "wave": 2,
+      "note": "Off: all known servers are offline (DNS)",
+      "version": 2,
+      "sha256": "a99d460f885f6fae70d7d9f175d3d277fe9064d947c255fcc67f1d8c0a756e45",
+      "file": "plugins/streamflix.js",
+      "bytes": 4800
+    },
+    {
+      "id": "hosts",
+      "name": "File hosts (EasyProxy)",
+      "kinds": [
+        "embed"
+      ],
+      "enabled": true,
+      "priority": 50,
+      "wave": 1,
+      "version": 5,
+      "sha256": "046f53fc34b587883d19d8d5007f97b105da2d762d9f63ea60b9120d856a0ced",
+      "file": "plugins/hosts.js",
+      "bytes": 27592
+    },
+    {
+      "id": "freetv",
+      "name": "Free TV (English)",
+      "kinds": [
+        "live"
+      ],
+      "enabled": true,
+      "priority": 92,
+      "wave": 1,
+      "version": 1,
+      "sha256": "94ae767870d60b02cd5c0d5812906ecf7fd9447c222bb3e77ca95e6912ceeec0",
+      "file": "plugins/freetv.js",
+      "bytes": 2075
+    },
+    {
+      "id": "moviebox-live",
+      "name": "MovieBox Live",
+      "kinds": [
+        "live"
+      ],
+      "enabled": true,
+      "priority": 90,
+      "wave": 1,
+      "version": 2,
+      "sha256": "3288ed4c032f762012337a12186c706506cc942534a98a66db5b82893fb4356f",
+      "file": "plugins/moviebox-live.js",
+      "bytes": 5627
+    },
+    {
+      "id": "huhu",
+      "name": "HUHU",
+      "kinds": [
+        "live"
+      ],
+      "enabled": true,
+      "priority": 85,
+      "wave": 1,
+      "version": 2,
+      "sha256": "19d404b2998a22696538a6799b773f1151efd4c506f2c7549ba6a72a1ebf0cd8",
+      "file": "plugins/huhu.js",
+      "bytes": 3806
+    },
+    {
+      "id": "vavoo",
+      "name": "Vavoo",
+      "kinds": [
+        "live"
+      ],
+      "enabled": true,
+      "priority": 84,
+      "wave": 1,
+      "version": 3,
+      "sha256": "997397c4f1b28e53454c4d624adc2228fb0b02878ad3701f93ed95e317014bcf",
+      "file": "plugins/vavoo.js",
+      "bytes": 4134
+    },
+    {
+      "id": "ss99",
+      "name": "StreamSports99",
+      "kinds": [
+        "live"
+      ],
+      "enabled": true,
+      "priority": 80,
+      "wave": 1,
+      "version": 2,
+      "sha256": "f87f39c50cee69385ed3f48af6234bcb317110496cdcd0a2907486e0c26edb77",
+      "file": "plugins/ss99.js",
+      "bytes": 3650
+    },
+    {
+      "id": "ppv",
+      "name": "PPV",
+      "kinds": [
+        "live"
+      ],
+      "enabled": true,
+      "priority": 70,
+      "wave": 1,
+      "needs": [
+        "browser"
+      ],
+      "version": 2,
+      "sha256": "55aa67fe2e101b90f251ddd5feff39e2dac39d447a77503899f2431e9767de50",
+      "file": "plugins/ppv.js",
+      "bytes": 4037
+    },
+    {
+      "id": "espn",
+      "name": "ESPN scores",
+      "kinds": [
+        "scores"
+      ],
+      "enabled": true,
+      "priority": 50,
+      "wave": 1,
+      "version": 1,
+      "sha256": "9af0fa15cc54c5c9b5e133f30ae8035294d47556ddb95572fe6924dedfdf6a66",
+      "file": "plugins/espn.js",
+      "bytes": 1625
+    },
+    {
+      "id": "htsport",
+      "name": "HTSport",
+      "kinds": [
+        "live"
+      ],
+      "enabled": true,
+      "priority": 40,
+      "wave": 2,
+      "version": 3,
+      "sha256": "ce83f17cfb705f1f5810fc2f35f2dd8153ffb2b421361cdf1ff8907828ebb959",
+      "file": "plugins/htsport.js",
+      "bytes": 27972
+    },
+    {
+      "id": "castletv",
+      "name": "CastleTV",
+      "kinds": [
+        "movie",
+        "tv"
+      ],
+      "enabled": true,
+      "priority": 74,
+      "wave": 2,
+      "version": 2,
+      "sha256": "28e91e529f8fd1f3d075146a4d43d99fd5c1595f76ee5ff1f998267e7042e71c",
+      "file": "plugins/castletv.js",
+      "bytes": 9311
+    },
+    {
+      "id": "freeshot",
+      "name": "Freeshot",
+      "kinds": [
+        "live"
+      ],
+      "enabled": true,
+      "priority": 45,
+      "wave": 2,
+      "version": 3,
+      "sha256": "4a9063466b10cc1df06f2071f766cde093ea6f0cc63451de533a451d25143f48",
+      "file": "plugins/freeshot.js",
+      "bytes": 3436
+    },
+    {
+      "id": "daddylive",
+      "name": "DaddyLive",
+      "kinds": [
+        "live"
+      ],
+      "enabled": true,
+      "priority": 60,
+      "wave": 1,
+      "version": 4,
+      "sha256": "0b06f5cec2fb6e9199de4263049a4f76dacb86cf63650351921c79db1b1423c3",
+      "file": "plugins/daddylive.js",
+      "bytes": 19463
+    },
+    {
+      "id": "tvizle",
+      "name": "TVizle",
+      "kinds": [
+        "live"
+      ],
+      "enabled": true,
+      "priority": 75,
+      "wave": 1,
+      "version": 3,
+      "sha256": "3ed4ec215f66c6b4413b0c148234582ceed263dd34a394bf0602c9d54792bf25",
+      "file": "plugins/tvizle.js",
+      "bytes": 3133
+    },
+    {
+      "id": "kickassanime",
+      "name": "KickAssAnime",
+      "kinds": [
+        "anime"
+      ],
+      "enabled": true,
+      "priority": 90,
+      "wave": 1,
+      "version": 3,
+      "sha256": "8dde2bae2f4ba820c642f7570bd56bc9de848db98c5709f7159b172edd0e5579",
+      "file": "plugins/kickassanime.js",
+      "bytes": 21169
+    },
+    {
+      "id": "animeheaven",
+      "name": "AnimeHeaven",
+      "kinds": [
+        "anime"
+      ],
+      "enabled": true,
+      "priority": 85,
+      "wave": 1,
+      "version": 2,
+      "sha256": "562d56c0d7c27f37a09d1eaf2f8f8363b4904a0dd43890bfe0c73e8cae544029",
+      "file": "plugins/animeheaven.js",
+      "bytes": 26582
+    },
+    {
+      "id": "animeonsen",
+      "name": "AnimeOnsen",
+      "kinds": [
+        "anime"
+      ],
+      "enabled": true,
+      "priority": 88,
+      "wave": 1,
+      "version": 6,
+      "sha256": "5d048e3b80d89aebbfb582c0c57500921b2543086f25be7db1ecfe155f8a6115",
+      "file": "plugins/animeonsen.js",
+      "bytes": 4091
+    },
+    {
+      "id": "anikoto",
+      "name": "Anikoto",
+      "kinds": [
+        "anime"
+      ],
+      "enabled": true,
+      "priority": 84,
+      "wave": 1,
+      "version": 6,
+      "sha256": "be9a7f76b9359605742ac2870e8157fd5d83f33267b74a58a053d8b2cd4a8605",
+      "file": "plugins/anikoto.js",
+      "bytes": 7378
+    },
+    {
+      "id": "animepahe",
+      "name": "AnimePahe",
+      "kinds": [
+        "anime"
+      ],
+      "enabled": true,
+      "priority": 80,
+      "wave": 1,
+      "version": 6,
+      "sha256": "d3027cc2b983269ec54cf26b36095043130ebffe40e2f97e9e3e8d11be23dbb8",
+      "file": "plugins/animepahe.js",
+      "bytes": 5060
+    },
+    {
+      "id": "anizone",
+      "name": "AniZone",
+      "kinds": [
+        "anime"
+      ],
+      "enabled": true,
+      "priority": 76,
+      "wave": 1,
+      "version": 6,
+      "sha256": "e9633d9d70cb2e6ff6d08e1a6b54412b1e711e8079bbafafc5061023cce90cc9",
+      "file": "plugins/anizone.js",
+      "bytes": 4359
+    },
+    {
+      "id": "reanime",
+      "name": "ReAnime",
+      "kinds": [
+        "anime"
+      ],
+      "enabled": true,
+      "priority": 74,
+      "wave": 1,
+      "version": 6,
+      "sha256": "528c91948431df03f7e7c2b21094246fb4495b174320b74539b20d3cbaf2712e",
+      "file": "plugins/reanime.js",
+      "bytes": 5590
+    },
+    {
+      "id": "animegg",
+      "name": "AnimeGG",
+      "kinds": [
+        "anime"
+      ],
+      "enabled": true,
+      "priority": 70,
+      "wave": 1,
+      "version": 6,
+      "sha256": "455a8b0cf68c46838bcb03ec03e03cc7ce8e58592ecb24878c93b019c54ac0f1",
+      "file": "plugins/animegg.js",
+      "bytes": 3750
+    },
+    {
+      "id": "gojo",
+      "name": "Gojo",
+      "kinds": [
+        "anime"
+      ],
+      "enabled": false,
+      "priority": 78,
+      "wave": 1,
+      "note": "site offline (all domains unreachable, Dec 2026)",
+      "version": 6,
+      "sha256": "e4a46fb7891855a19ff1aaf6d8a2835235101b82b443e25c86180e0642fe229a",
+      "file": "plugins/gojo.js",
+      "bytes": 3419
+    },
+    {
+      "id": "autoembed",
+      "name": "AutoEmbed",
+      "kinds": [
+        "movie",
+        "tv"
+      ],
+      "enabled": false,
+      "priority": 78,
+      "wave": 1,
+      "needs": [
+        "wasm"
+      ],
+      "note": "Cloudflare Turnstile challenge blocks direct API requests",
+      "version": 1,
+      "sha256": "4d839981f57a39c590ebf7162cb5c1ac9462d7c9d9b51167dc93f987fee62ddf",
+      "file": "plugins/autoembed.js",
+      "bytes": 3206
+    },
+    {
+      "id": "vidsrc",
+      "name": "VidSrc",
+      "kinds": [
+        "movie",
+        "tv"
+      ],
+      "enabled": false,
+      "priority": 76,
+      "wave": 1,
+      "needs": [
+        "wasm"
+      ],
+      "note": "Cloudflare Turnstile challenge blocks direct API requests",
+      "version": 1,
+      "sha256": "48e4ab5117950ca54de19bd1b935e9220653e4047ae4fe7a084d2bba4ad666c2",
+      "file": "plugins/vidsrc.js",
+      "bytes": 2920
+    },
+    {
+      "id": "dahmermovies",
+      "name": "DahmerMovies",
+      "kinds": [
+        "movie",
+        "tv"
+      ],
+      "enabled": false,
+      "priority": 58,
+      "wave": 2,
+      "note": "Off: files now redirect through a Cloudflare-protected worker that blocks non-browser requests",
+      "version": 2,
+      "sha256": "d2cefd9ef34ad855d2b81996d61b0ae793c81f313fe5f25ae66b81873da3885c",
+      "file": "plugins/dahmermovies.js",
+      "bytes": 5288
+    }
+  ],
+  "bundle": {
+    "file": "core.js",
+    "sha256": "a2bfcd597c96513a6bc38024810a02975b859fb1b3842d3207804589ac3a3008",
+    "bytes": 1318018
+  },
+  "revoked": [],
+  "signature": {
+    "alg": "ed25519",
+    "file": "manifest.sig",
+    "key": "2v0VdYTXJjBwAorX8+/bbdiUCKZ9eb14q+aGNmcY2Tw="
+  }
+}

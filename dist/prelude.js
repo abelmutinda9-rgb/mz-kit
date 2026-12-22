@@ -195,9 +195,65 @@
 
   // Hidden-browser link sniffer provided by the app (optional).
   MZ.sniff = (opts) => native("mzSniff", opts).then((r) => (r && r.url) || null).catch(() => null);
+  // Hidden-browser bot-check pass (Cloudflare, DDoS-Guard): returns { cookie, ua }
+  // for the page's site, kept 30 minutes. Null when the app has no browser.
+  const cookieMem = {};
+  MZ.browserCookies = async (url, opts = {}) => {
+    let host; try { host = new URL(url).host; } catch (_) { return null; }
+    const c = cookieMem[host]; if (c && c.exp > Date.now() && !opts.fresh) return c;
+    if (opts.cachedOnly) return null;
+    const r = await native("mzCookies", { url, timeoutMs: opts.timeoutMs || 15000 }).catch(() => null);
+    if (!r || !r.cookie) return null;
+    return (cookieMem[host] = { cookie: r.cookie, ua: r.ua || null, exp: Date.now() + (opts.minutes || 30) * 60000 });
+  };
   // Fire-and-forget events to the app (new backup link found, etc).
   const emit = (type, data) => { try { const p = native("mzEvent", { type, data }); p && p.catch && p.catch(() => {}); } catch (_) {} };
   const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
+
+  // ---- domain fallback ------------------------------------------------------
+  // Sites move domains often. Each source lists its known domains; remote
+  // config (sources.json config.domains[id]) can add more without an app
+  // update. The last domain that worked is remembered on the phone and tried
+  // first. If every known domain fails, config.discover[id] (landing pages,
+  // redirectors, mirror lists) is followed to find a new one.
+  const domMem = {}; const domFound = {}; const domStatus = {};
+  const trimBase = (u) => String(u || "").trim().replace(/\/+$/, "");
+  MZ.domains = async (id, defaults) => {
+    const remote = ((cfg.config && cfg.config.domains) || {})[id] || [];
+    if (domMem[id] === undefined) { let v = null; try { v = await MZ.storage.get("mz:dom:" + id); } catch (_) {} domMem[id] = v || null; }
+    const order = [domMem[id], ...remote, ...(defaults || []), ...(domFound[id] || [])].map(trimBase).filter(Boolean);
+    return [...new Set(order)];
+  };
+  MZ.domainOk = (id, base) => {
+    base = trimBase(base); domStatus[id] = { base, at: Date.now() };
+    if (domMem[id] === base) return; domMem[id] = base; MZ.storage.set("mz:dom:" + id, base).catch(() => {});
+  };
+  async function discoverDomains(id, known) {
+    const list = ((cfg.config && cfg.config.discover) || {})[id] || [];
+    const seen = new Set(known); const out = [];
+    for (const d of list) {
+      const e = typeof d === "string" ? { url: d } : d;
+      try {
+        const r = await fetch(e.url, { headers: { "User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36" }, timeout: 8000 });
+        const cands = [];
+        if (r.url && r.url !== e.url) cands.push(new URL(r.url).origin);
+        if (e.match) { const t = await r.text(); for (const m of t.matchAll(new RegExp(e.match, "gi"))) cands.push(m[1] || m[0]); }
+        for (let c of cands) { if (!/^https?:\/\//.test(c)) c = "https://" + c; try { c = new URL(c).origin; } catch (_) { continue; } if (!seen.has(c)) { seen.add(c); out.push(c); } }
+      } catch (_) {}
+    }
+    domFound[id] = out; return out;
+  }
+  // Run fn(base) on each domain until one returns without throwing.
+  MZ.withDomain = async (id, defaults, fn) => {
+    const known = await MZ.domains(id, defaults); const errs = [];
+    for (const base of known) { try { const r = await fn(base); MZ.domainOk(id, base); return r; } catch (e) { errs.push(base.replace(/^https?:\/\//, "") + ": " + String((e && e.message) || e).slice(0, 80)); } }
+    for (const base of await discoverDomains(id, known)) { try { const r = await fn(base); MZ.domainOk(id, base); emit("domain", { id, base }); return r; } catch (e) { errs.push(base + ": " + String((e && e.message) || e).slice(0, 80)); } }
+    domStatus[id] = { base: null, at: Date.now(), errors: errs.slice(-4) };
+    throw new Error(id + ": all domains failed (" + errs.slice(-3).join(" | ") + ")");
+  };
+  // Base that worked last (or the first known one) without probing, for code that just needs a URL.
+  MZ.domain = async (id, defaults) => (await MZ.domains(id, defaults))[0];
+  MZ.domainStatus = () => domStatus;
 
   // ---- per-phone learning: speed + reliability of every source ------------
   const stats = {}; let statsLoaded = false; let statsDirty = null;
@@ -403,7 +459,7 @@
           if (isPlaceholder(item)) { MZ.note(job.id, "placeholder"); return; }
           if (r.validate === false) return accept(item);
           checking++;
-          MZ.validate(item, { deep: !!r.deep }).then((v) => {
+          MZ.validate(item, { deep: !!r.deep, timeoutMs: (cfg.meta[job.id] && cfg.meta[job.id].validateTimeoutMs) || undefined }).then((v) => {
             item.checked = v.ok; item.check = v.why;
             if (v.ok) accept(item); else MZ.note(job.id, "badlink");
           }).finally(() => { checking--; maybeDone(); });
@@ -517,49 +573,81 @@
     if (logoMap) for (const e of missing) { const l = logoMap.map[e.key]; if (l) e.logo = l; }
   }
   let channelCache = null; let channelLoading = null;
-  async function loadChannels(refresh) {
-    const hours = cfg.race.channelListHours;
-    if (!refresh && channelCache && channelCache.exp > Date.now()) return channelCache.list;
-    if (!refresh && !channelCache) { try { const raw = await MZ.storage.get("mz:channels"); if (raw) { const c = JSON.parse(raw); if (c.exp > Date.now()) { channelCache = c; return c.list; } } } catch (_) {} }
-    if (channelLoading) return channelLoading;
-    channelLoading = (async () => {
-      const per = await Promise.allSettled(ids("live", { all: true }).filter((id) => plugins[id].channels)
-        .map(async (id) => ({ id, list: await withTimeout(plugins[id].channels(), 30000) })));
+  // Merge per-source channel lists into one list (same channel from several sources = one entry).
+  async function mergeChannels(per) {
       const map = new Map();
-      per.forEach((p) => {
-        if (p.status !== "fulfilled") return;
-        (p.value.list || []).forEach((c) => {
-          if (c.event) return; // one-off games live under MZ.matches
-          const raw = String(c.name || "").trim(); if (!raw) return;
-          const cleaned = cleanName(raw); const { base, cc } = splitCountry(cleaned);
-          const country = c.country || cc || GROUP_COUNTRIES[String(c.group || "").toLowerCase()] || null;
-          const key = nkey(base) + "|" + (country || "");
-          let e = map.get(key);
-          if (!e) map.set(key, (e = { key, name: base || cleaned, country, countryName: c.countryName || null, category: c.category || categoryOf(base, c.group), adult: false, logo: c.logo || null, sources: [] }));
-          if (!e.logo && c.logo) e.logo = c.logo;
-          if (!e.countryName && c.countryName) e.countryName = c.countryName;
-          e.sources.push({ source: p.value.id, channelId: c.id, name: raw, group: c.group || null, language: c.language || null });
-        });
+    per.forEach((p) => {
+      if (p.status !== "fulfilled") return;
+      (p.value.list || []).forEach((c) => {
+        if (c.event) return; // one-off games live under MZ.matches
+        const raw = String(c.name || "").trim(); if (!raw) return;
+        const cleaned = cleanName(raw); const { base, cc } = splitCountry(cleaned);
+        const country = c.country || cc || GROUP_COUNTRIES[String(c.group || "").toLowerCase()] || null;
+        const key = nkey(base) + "|" + (country || "");
+        let e = map.get(key);
+        if (!e) map.set(key, (e = { key, name: base || cleaned, country, countryName: c.countryName || null, category: c.category || categoryOf(base, c.group), adult: false, logo: c.logo || null, sources: [] }));
+        if (!e.logo && c.logo) e.logo = c.logo;
+        if (!e.countryName && c.countryName) e.countryName = c.countryName;
+        e.sources.push({ source: p.value.id, channelId: c.id, name: raw, group: c.group || null, language: c.language || null });
       });
-      // channels with no country fold into the single same-named channel that has one
-      const byName = new Map();
-      for (const e of map.values()) { const n = e.key.split("|")[0]; (byName.get(n) || byName.set(n, []).get(n)).push(e); }
-      for (const list of byName.values()) {
-        const none = list.find((e) => !e.country); const withC = list.filter((e) => e.country);
-        if (none && withC.length === 1) { withC[0].sources.push(...none.sources); if (!withC[0].logo) withC[0].logo = none.logo; map.delete(none.key); }
-      }
-      const list = Array.from(map.values()).map((e) => {
-        e.adult = e.category === "adult"; e.sourceCount = e.sources.length; e.language = LANG[e.country] || null;
-        e.sources.sort((a, b) => score(b.source) - score(a.source)); return e;
-      }).sort((a, b) => b.sourceCount - a.sourceCount || a.name.localeCompare(b.name));
-      if (MZ._annotate) { try { MZ._annotate(list); } catch (e) { MZ.log && MZ.log("annotate", String(e)); } }
-      await fillLogos(list).catch(() => {});
-      channelCache = { exp: Date.now() + hours * 3600000, list };
-      MZ.storage.set("mz:channels", JSON.stringify(channelCache)).catch(() => {});
+    });
+    // channels with no country fold into the single same-named channel that has one
+    const byName = new Map();
+    for (const e of map.values()) { const n = e.key.split("|")[0]; (byName.get(n) || byName.set(n, []).get(n)).push(e); }
+    for (const list of byName.values()) {
+      const none = list.find((e) => !e.country); const withC = list.filter((e) => e.country);
+      if (none && withC.length === 1) { withC[0].sources.push(...none.sources); if (!withC[0].logo) withC[0].logo = none.logo; map.delete(none.key); }
+    }
+    const list = Array.from(map.values()).map((e) => {
+      e.adult = e.category === "adult"; e.sourceCount = e.sources.length; e.language = LANG[e.country] || null;
+      e.sources.sort((a, b) => score(b.source) - score(a.source)); return e;
+    }).sort((a, b) => b.sourceCount - a.sourceCount || a.name.localeCompare(b.name));
+    if (MZ._annotate) { try { MZ._annotate(list); } catch (e) { MZ.log && MZ.log("annotate", String(e)); } }
+    await fillLogos(list).catch(() => {});
+    return list;
+  }
+  const saveChannels = (list, hours) => {
+    channelCache = { exp: Date.now() + hours * 3600000, at: Date.now(), list };
+    MZ.storage.set("mz:channels", JSON.stringify(channelCache)).catch(() => {});
+    return list;
+  };
+  // Full refresh from every live source. Each source has its own time limit,
+  // so one slow site never holds up the others for long.
+  async function fetchAllChannels() {
+    const per = await Promise.allSettled(ids("live", { all: true }).filter((id) => plugins[id].channels)
+      .map(async (id) => ({ id, list: await withTimeout(plugins[id].channels(), cfg.race.channelSourceTimeoutMs || 30000) })));
+    return mergeChannels(per);
+  }
+  function refreshInBackground() {
+    if (channelLoading) return channelLoading;
+    channelLoading = fetchAllChannels().then((list) => {
+      if (list.length) { saveChannels(list, cfg.race.channelListHours); emit("channels", { count: list.length }); }
       return list;
-    })().finally(() => { channelLoading = null; });
+    }).catch(() => (channelCache && channelCache.list) || []).finally(() => { channelLoading = null; });
     return channelLoading;
   }
+  // Ready-made list built daily on GitHub (config.channelSnapshot), so a phone
+  // with nothing saved still shows channels in a second or two.
+  async function snapshotChannels() {
+    const url = cfg.config && cfg.config.channelSnapshot; if (!url) return null;
+    try { const r = await fetch(url, { timeout: 10000 }); if (!r.ok) return null; const j = await r.json(); return Array.isArray(j) ? j : j && Array.isArray(j.list) ? j.list : null; } catch (_) { return null; }
+  }
+  // Users never wait on a refresh: a saved list (even an old one) shows at
+  // once and is refreshed quietly; the app gets an "channels" event when the
+  // new list is ready.
+  async function loadChannels(refresh) {
+    if (refresh) return refreshInBackground();
+    if (!channelCache) { try { const raw = await MZ.storage.get("mz:channels"); if (raw) { const c = JSON.parse(raw); if (c && Array.isArray(c.list) && c.list.length) channelCache = c; } } catch (_) {} }
+    if (channelCache) {
+      if (channelCache.exp <= Date.now()) refreshInBackground();
+      return channelCache.list;
+    }
+    const live = refreshInBackground();
+    const snap = await Promise.race([snapshotChannels(), live.then(() => null)]);
+    if (snap && snap.length && !channelCache) { channelCache = { exp: 0, at: Date.now(), list: snap }; return snap; }
+    return live;
+  }
+  MZ.channelsInfo = () => ({ count: channelCache ? channelCache.list.length : 0, savedAt: channelCache ? channelCache.at || null : null, refreshing: !!channelLoading });
   // Merged channel list. opts: { country, category, q, adult (default false), source, limit, offset, refresh }
   MZ.channels = async (opts = {}) => {
     let list = profiled(await loadChannels(opts.refresh));
