@@ -1,5 +1,5 @@
 import { registerTitled } from "./_titled.js";
-import { get, parse, alpineJson } from "../vendor/mozzai/common.js";
+import { guardedGet as get, parse, alpineJson } from "../vendor/mozzai/common.js";
 // AniZone (ported from MOZZAI; reads the page's Alpine JSON blobs).
 const BASE = "https://anizone.to";
 const https = (u) => String(u || "").replace(/^http:\/\//, "https://");

@@ -1,15 +1,19 @@
 import { registerTitled } from "./_titled.js";
-import { get, getJson, parse } from "../vendor/mozzai/common.js";
+import { guardedGet as get, guardedJson as getJson, parse } from "../vendor/mozzai/common.js";
 import { kwik } from "../vendor/mozzai/extractors.js";
-// AnimePahe + Kwik (ported from MOZZAI).
-const BASE = "https://animepahe.pw";
-const H = { Cookie: "__ddg1=;__ddg2_=", Referer: BASE + "/" };
+// AnimePahe + Kwik (ported from MOZZAI). The site sits behind DDoS-Guard,
+// so requests pass its check once in the app's hidden browser (guardedGet).
+const DOMAINS = ["https://animepahe.su", "https://animepahe.ru", "https://animepahe.pw", "https://animepahe.com"];
+let BASE = DOMAINS[0];
+let H = { Cookie: "__ddg1=;__ddg2_=", Referer: BASE + "/" };
+const use = (b) => { BASE = b; H = { Cookie: "__ddg1=;__ddg2_=", Referer: b + "/" }; };
 registerTitled("animepahe", {
   async search(q) {
-    const j = await getJson(`${BASE}/api?m=search&q=${encodeURIComponent(q.replace(/-/g, ""))}`, H);
+    const j = await MZ.withDomain("animepahe", DOMAINS, async (b) => { use(b); return getJson(`${b}/api?m=search&q=${encodeURIComponent(q.replace(/-/g, ""))}`, H); });
     return (j.data || []).map((r) => ({ name: r.title, alias: r.session, image: r.poster }));
   },
   async episodes(session) {
+    use(await MZ.domain("animepahe", DOMAINS));
     const url = `${BASE}/api?m=release&id=${session}&sort=episode_asc`;
     const first = await getJson(url, H); let list = first.data || [];
     const pages = Math.min(Number(first.last_page) || 1, 7);

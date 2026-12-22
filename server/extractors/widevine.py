@@ -1,13 +1,16 @@
+import os
 import re
 from pathlib import Path
 
 
 def resolve_widevine_device() -> Path:
-    device_path = Path(__file__).with_name("widevine-device.wvd")
-    if device_path.is_file():
-        return device_path
+    # The device file is private and is no longer stored in this repository.
+    # Server operators provide it at run time with WIDEVINE_DEVICE_PATH.
+    env_path = os.environ.get("WIDEVINE_DEVICE_PATH", "").strip()
+    if env_path and Path(env_path).is_file():
+        return Path(env_path)
     raise RuntimeError(
-        "Widevine CDM device not found next to the protected VOD extractors"
+        "Widevine CDM device not configured (set WIDEVINE_DEVICE_PATH on the server)"
     )
 
 

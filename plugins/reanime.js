@@ -1,8 +1,10 @@
 import { registerTitled } from "./_titled.js";
 import { get, getJson } from "../vendor/mozzai/common.js";
 // ReAnime (ported from MOZZAI): FlixCloud direct MKV files with English subs.
-const BASE = "https://reanime.to", API = BASE + "/api/v1", FLIX = "https://flixcloud.cc";
-const H = { Referer: BASE + "/" };
+const DOMAINS = ["https://reanime.cz", "https://reanime.to"];
+let BASE = DOMAINS[0], API = BASE + "/api/v1", H = { Referer: BASE + "/" };
+const FLIX = "https://flixcloud.cc";
+const use = (b) => { BASE = b; API = b + "/api/v1"; H = { Referer: b + "/" }; };
 const DL = { Accept: "*/*", Origin: FLIX, Referer: FLIX + "/", "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36" };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 function pickSub(html, dub) {
@@ -29,20 +31,22 @@ async function ddl(link, label, dub) {
   if (!ready) return null;
   const sub = pickSub(embed, dub);
   return { url: `${base}/download/${fileId}?token=${token}&file=.mkv`, type: "file", container: "mkv", quality: res || "1080p", server: label + " [MKV]", dub,
-    headers: { Origin: FLIX, Referer: FLIX + "/" }, subtitles: sub ? [{ url: sub.url, lang: "English", format: sub.format }] : [] };
+    headers: { Origin: BASE, Referer: BASE + "/" }, subtitles: sub ? [{ url: sub.url, lang: "English", format: sub.format }] : [] };
 }
 async function anilistOf(alias) { try { return String((await getJson(`${API}/anime/${alias}`, H)).anilist_id || ""); } catch (_) { return ""; } }
 registerTitled("reanime", {
   async search(q) {
-    const j = await getJson(`${API}/search?limit=10&typeahead=1&q=${encodeURIComponent(q)}`, H);
+    const j = await MZ.withDomain("reanime", DOMAINS, async (b) => { use(b); return getJson(`${API}/search?limit=10&typeahead=1&q=${encodeURIComponent(q)}`, H); });
     return (j.results || []).map((it) => ({ name: it.title && (it.title.english || it.title.romaji || it.title.native), alias: it.anime_id, image: it.cover_image && (it.cover_image.large || it.cover_image.extra_large) })).filter((x) => x.name && x.alias);
   },
   async episodes(alias, { dub } = {}) {
+    use(await MZ.domain("reanime", DOMAINS));
     const [al, j] = await Promise.all([anilistOf(alias), getJson(`${API}/anime/${alias}/episodes?limit=2000`, H)]);
     return (j.data || []).filter((e) => !dub || e.dubbed).map((e) => ({ id: String(e.episodeId), number: Number(e.episode_number), title: e.title || null, image: e.thumbnail || null,
       hasDub: !!e.dubbed, filler: !!e.is_filler, metadata: `${alias}|${e.episode_number}|${al}` }));
   },
   async streams(id, { dub, metadata } = {}) {
+    use(await MZ.domain("reanime", DOMAINS));
     const [alias, num = "1", al0] = String(metadata || id).split("|");
     const al = al0 || (/^\d+$/.test(alias) ? alias : await anilistOf(alias)); if (!al) return [];
     const j = await getJson(`${BASE}/api/flix/${al}/${num}`, { Accept: "application/json, text/plain, */*", Referer: `${BASE}/watch/${alias}?ep=${num}`, Origin: BASE });

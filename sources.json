@@ -36,7 +36,51 @@
           "ytimg.com"
         ]
       }
-    }
+    },
+    "domains": {
+      "htsport": [
+        "https://htsport.ws",
+        "https://www.htsport.xyz",
+        "https://rabona.name",
+        "https://socceron.name",
+        "https://htsport.cc",
+        "https://htsport.org"
+      ],
+      "daddylive": [
+        "https://thedaddy.li",
+        "https://dlhd.dad",
+        "https://daddylive.dad",
+        "https://thedaddy.to",
+        "https://dlhd.sx"
+      ],
+      "tvizle": [
+        "https://tvizle.tr"
+      ],
+      "freeshot": [
+        "https://freeshot.live"
+      ],
+      "kickassanime": [
+        "https://kaa.al",
+        "https://kaa.lt"
+      ],
+      "reanime": [
+        "https://reanime.cz",
+        "https://reanime.to"
+      ],
+      "animepahe": [
+        "https://animepahe.su",
+        "https://animepahe.ru",
+        "https://animepahe.pw"
+      ]
+    },
+    "discover": {
+      "htsport": [
+        "https://rabona.name/",
+        "https://socceron.name/",
+        "https://htsport.ws/"
+      ]
+    },
+    "channelSnapshot": "https://raw.githubusercontent.com/abelmutinda9-rgb/mz-kit/main/health/channels.json"
   },
   "plugins": [
     {
@@ -126,9 +170,10 @@
         "movie",
         "tv"
       ],
-      "enabled": true,
+      "enabled": false,
       "priority": 88,
-      "wave": 1
+      "wave": 1,
+      "note": "Off: returns a decoy clip; real stream is token-gated"
     },
     {
       "id": "vixsrc",
@@ -150,7 +195,9 @@
       ],
       "enabled": true,
       "priority": 62,
-      "wave": 2
+      "wave": 2,
+      "timeoutMs": 10000,
+      "validateTimeoutMs": 8000
     },
     {
       "id": "streamflix",
@@ -159,9 +206,10 @@
         "movie",
         "tv"
       ],
-      "enabled": true,
+      "enabled": false,
       "priority": 56,
-      "wave": 2
+      "wave": 2,
+      "note": "Off: all known servers are offline (DNS)"
     },
     {
       "id": "hosts",
@@ -428,7 +476,7 @@
       "enabled": false,
       "priority": 58,
       "wave": 2,
-      "note": "Cloudflare Turnstile challenge blocks stream playback"
+      "note": "Off: files now redirect through a Cloudflare-protected worker that blocks non-browser requests"
     }
   ],
   "revoked": []

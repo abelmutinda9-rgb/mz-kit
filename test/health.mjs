@@ -27,8 +27,14 @@ for (const p of manifest.plugins) {
       const list = v(await host.call("MZ.call", [p.id, "channels", []], 60000).catch(() => null));
       row = Object.assign(row, { channels: Array.isArray(list) ? list.length : 0 });
       if (Array.isArray(list) && list.length && !(p.needs || []).includes("browser")) {
-        const r = await host.call("MZ.run", [p.id, { kind: "live", channelId: list[0].id }], 30000).catch(() => null);
-        row.links = (r && r.streams && r.streams.length) || 0;
+        // Five channels spread across the list, not just the first, so dead channels show up.
+        const n = Math.min(5, list.length);
+        const pick = Array.from({ length: n }, (_, i) => list[Math.floor((i * list.length) / n)]);
+        const res = await Promise.all(pick.map((c) => host.call("MZ.run", [p.id, { kind: "live", channelId: c.id }], 30000).catch(() => null)));
+        const counts = res.map((r) => (r && r.streams && r.streams.length) || 0);
+        row.links = counts.reduce((a, x) => a + x, 0);
+        row.tested = n; row.working = counts.filter((x) => x > 0).length;
+        row.dead = pick.filter((_, i) => !counts[i]).map((c) => c.name || c.id).slice(0, 5);
       }
     } else if (p.id === "espn") {
       const sc = v(await host.call("MZ.scores", [], 30000).catch(() => null));
@@ -36,16 +42,25 @@ for (const p of manifest.plugins) {
     }
   } catch (e) { row.error = String(e.message || e).slice(0, 200); }
   row.ms = Date.now() - t0;
-  row.status = row.playable > 0 || row.channels > 0 || row.games > 0 ? "ok" : (p.needs || []).length ? "needs-" + p.needs.join("+") : "failing";
+  row.status = row.tested && !row.working ? "no-streams" : row.playable > 0 || row.channels > 0 || row.games > 0 ? (row.tested && row.working < row.tested ? "partly" : "ok") : (p.needs || []).length ? "needs-" + p.needs.join("+") : "failing";
   rows.push(row); console.log(row.status.padEnd(14), p.id, JSON.stringify(row));
 }
 mkdirSync("health", { recursive: true });
+// Which domain each moving source worked on (or that all its domains failed).
+const domains = v(await host.call("MZ.domainStatus", [], 5000).catch(() => null)) || {};
+// Ready-made channel list for phones that have nothing saved yet (config.channelSnapshot).
+try {
+  const snap = v(await host.call("MZ._i.loadChannels", [true], 180000));
+  if (Array.isArray(snap) && snap.length > 500) writeFileSync("health/channels.json", JSON.stringify({ at: new Date().toISOString(), list: snap }));
+  console.log("channel snapshot", Array.isArray(snap) ? snap.length : 0);
+} catch (e) { console.log("channel snapshot failed", e.message); }
 const histFile = "health/history.json";
 const hist = existsSync(histFile) ? JSON.parse(readFileSync(histFile, "utf8")) : [];
 hist.push({ at: new Date().toISOString(), ok: rows.filter((r) => r.status === "ok").map((r) => r.id) });
 writeFileSync(histFile, JSON.stringify(hist.slice(-30), null, 1));
-writeFileSync("health/report.json", JSON.stringify({ at: new Date().toISOString(), release: manifest.release, rows }, null, 2));
-const md = ["# Source health", "", `Checked ${new Date().toUTCString()} from a GitHub server (release ${manifest.release}).`, "", "| Source | Kind | Status | Links | Playable | Channels | Time |", "|---|---|---|---|---|---|---|",
-  ...rows.map((r) => `| ${r.id} | ${r.kind || ""} | ${r.status} | ${r.links ?? ""} | ${r.playable ?? ""} | ${r.channels ?? r.games ?? ""} | ${(r.ms / 1000).toFixed(1)}s |`)];
+writeFileSync("health/report.json", JSON.stringify({ at: new Date().toISOString(), release: manifest.release, domains, rows }, null, 2));
+const md = ["# Source health", "", `Checked ${new Date().toUTCString()} from a GitHub server (release ${manifest.release}).`, "", "| Source | Kind | Status | Links | Playable | Channels | Live checked | Time |", "|---|---|---|---|---|---|---|---|",
+  ...rows.map((r) => `| ${r.id} | ${r.kind || ""} | ${r.status} | ${r.links ?? ""} | ${r.playable ?? ""} | ${r.channels ?? r.games ?? ""} | ${r.tested ? r.working + "/" + r.tested : ""} | ${(r.ms / 1000).toFixed(1)}s |`),
+  "", "## Domains", "", ...Object.entries(domains).map(([id, d]) => `- ${id}: ${d.base || "ALL FAILED " + (d.errors || []).join("; ")}`)];
 writeFileSync("health/report.md", md.join("\n") + "\n");
 host.dispose(); process.exit(0);

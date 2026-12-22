@@ -12,7 +12,7 @@ const hls = (url, headers, quality) => [{ url, type: "hls", quality, headers: Ob
 const FS_H = { "User-Agent": UA, Referer: "https://thisnot.business/", Accept: "text/html,application/xhtml+xml,*/*;q=0.8" };
 export async function freeshot(url) {
   let code = url;
-  if (url.includes("freeshot.live")) {
+  if (/freeshot\.[a-z]+\//.test(url)) {
     const e = /embed\/([^/.]+)\.php/.exec(url);
     if (e) code = e[1];
     else {
@@ -26,7 +26,7 @@ export async function freeshot(url) {
   else if (code.startsWith("http")) {
     const parts = new URL(code).pathname.split("/").filter(Boolean);
     let c = parts.length > 1 && /^\d+$/.test(parts[parts.length - 1]) ? parts[parts.length - 2] : parts[parts.length - 1] || "";
-    if (code.includes("freeshot.live")) c = c.replace("-it", "").replace(/-/g, "").replace(/\b\w/g, (x) => x.toUpperCase()).replace(/(?<=\w)\w*/g, (x) => x.toLowerCase());
+    if (/freeshot\.[a-z]+\//.test(code)) c = c.replace("-it", "").replace(/-/g, "").replace(/\b\w/g, (x) => x.toUpperCase()).replace(/(?<=\w)\w*/g, (x) => x.toLowerCase());
     code = c;
   }
   code = code.split("?")[0].split("&")[0];
@@ -44,7 +44,7 @@ export async function freeshot(url) {
 }
 
 // ---- Matchora -----------------------------------------------------------------
-export async function matchora(url, referer = "https://htsport.me/") {
+export async function matchora(url, referer = "https://htsport.ws/") {
   let ch = "", embed = url.trim();
   if (embed.startsWith("matchora://")) { ch = embed.slice(11).split("?")[0].replace(/\/+$/, ""); embed = `https://matchora.pro/embed/channel/${ch}`; }
   else if (/^\d+$/.test(embed)) { ch = embed; embed = `https://matchora.pro/embed/channel/${ch}`; }
@@ -68,10 +68,10 @@ export async function matchora(url, referer = "https://htsport.me/") {
 
 // ---- HTSport ------------------------------------------------------------------
 const JUNK = ["googletagmanager", "recaptcha", "facebook.com", "disqus.com", "doubleclick", "google-analytics", "/ads/"];
-export async function htsport(url, resolveOther) {
+export async function htsport(url, resolveOther, base = "https://htsport.ws") {
   let page = url.trim().replace(/^htsport:\/\//, "");
-  if (!/^https?:\/\//.test(page)) page = "https://htsport.org/" + page.replace(/^\/+/, "");
-  const html = (await get(page, { "User-Agent": UA, Referer: "https://htsport.org/", Accept: "text/html,*/*;q=0.8" })).text;
+  if (!/^https?:\/\//.test(page)) page = base + "/" + page.replace(/^\/+/, "");
+  const html = (await get(page, { "User-Agent": UA, Referer: base + "/", Accept: "text/html,*/*;q=0.8" })).text;
   const frames = [...new Set(iframesOf(html).map((u) => fix(u, page)).filter((u) => u && !JUNK.some((j) => u.toLowerCase().includes(j))))];
   if (!frames.length) { const m = M3U8.exec(html); if (m) return hls(m[1].replace(/\\\//g, "/"), { Referer: page }, "HTSport"); throw new Error("htsport: nothing on page"); }
   const errs = [];
@@ -130,36 +130,40 @@ export async function tvizle(url) {
 const txt = (s) => String(s || "").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/\s+/g, " ").trim();
 const titleCase = (s) => s.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
-export async function htsportChannels() {
-  const html = (await get("https://htsport.org/", { "User-Agent": UA })).text;
+export async function htsportChannels(base = "https://htsport.ws") {
+  const html = (await get(base + "/", { "User-Agent": UA })).text;
   const out = new Map();
   for (const m of html.matchAll(/<a[^>]+href="([a-z0-9]+)\.htm"[^>]*>([\s\S]*?)<\/a>/gi)) {
     const id = m[1], name = txt(m[2]).replace(/[\u{1F1E6}-\u{1F1FF}]/gu, "").trim();
     if (!name || /^(index|eventi)$/.test(id) || /eventi|links/i.test(name)) continue;
     if (!out.has(id)) out.set(id, { id, name, group: "Sports", country: "IT", logo: null });
   }
+  if (!out.size) throw new Error("htsport: no channels on " + base);
   return [...out.values()];
 }
 
-export async function tvizleChannels() {
-  const html = (await get("https://tvizle.tr/", { "User-Agent": UA })).text;
+export async function tvizleChannels(base = "https://tvizle.tr") {
+  const html = (await get(base + "/", { "User-Agent": UA })).text;
   const out = new Map();
   for (const m of html.matchAll(/href="\/izle\/([\w-]+)">(?:(?!<\/a>)[\s\S])*?<span class="tile-name">([^<]+)<\/span>(?:<span class="tile-sub">([^<]*)<\/span>)?/g)) {
-    if (!out.has(m[1])) out.set(m[1], { id: m[1], name: txt(m[2]), group: "Turkey", country: "TR", logo: `https://tvizle.tr/api/img?c=${m[1]}&w=160&auto=format` });
+    if (!out.has(m[1])) out.set(m[1], { id: m[1], name: txt(m[2]), group: "Turkey", country: "TR", logo: `${base}/api/img?c=${m[1]}&w=160&auto=format` });
   }
+  if (!out.size) throw new Error("tvizle: no channels on " + base);
   return [...out.values()];
 }
 
-export async function freeshotChannels() {
-  const home = (await get("https://freeshot.live/", FS_H)).text;
-  const countries = [...new Set([...home.matchAll(/href="https:\/\/freeshot\.live\/live-tv\/([a-z0-9-]+)"/g)].map((m) => m[1]))];
+export async function freeshotChannels(base = "https://freeshot.live") {
+  const host = base.replace(/^https?:\/\//, "").replace(/[.]/g, "\\.");
+  const home = (await get(base + "/", FS_H)).text;
+  const countries = [...new Set([...home.matchAll(new RegExp(`href="https?://${host}/live-tv/([a-z0-9-]+)"`, "g"))].map((m) => m[1]))];
   const out = new Map();
-  const lists = await Promise.all(countries.map((c) => req(`https://freeshot.live/live-tv/${c}`, { headers: FS_H, timeout: 10000 }).then((r) => [c, r.text]).catch(() => [c, ""])));
+  const lists = await Promise.all(countries.map((c) => req(`${base}/live-tv/${c}`, { headers: FS_H, timeout: 10000 }).then((r) => [c, r.text]).catch(() => [c, ""])));
   for (const [c, html] of lists) {
-    for (const m of html.matchAll(/href="https:\/\/freeshot\.live\/live-tv\/([a-z0-9-]+)\/(\d+)"/g)) {
+    for (const m of html.matchAll(new RegExp(`href="https?://${host}/live-tv/([a-z0-9-]+)/(\\d+)"`, "g"))) {
       const id = `${m[1]}/${m[2]}`;
       if (!out.has(id)) out.set(id, { id, name: titleCase(m[1]), group: titleCase(c), logo: null });
     }
   }
+  if (!out.size) throw new Error("freeshot: no channels on " + base);
   return [...out.values()];
 }

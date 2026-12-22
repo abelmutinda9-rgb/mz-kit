@@ -14,6 +14,7 @@
 import {
   generateClientToken,
   generateSignature,
+  generateBuildTag,
   getCachedAuthToken,
   bootstrapAuthToken,
   invalidateAuthToken,
@@ -116,10 +117,13 @@ async function buildHeaders(
   const contentType = body !== null ? 'application/json; charset=utf-8' : 'application/json';
   const ts = Date.now();
 
-  const [token, signature] = await Promise.all([
+  const [token, signature, buildTag] = await Promise.all([
     generateClientToken(ts),
     generateSignature(method, accept, contentType, url, body, ts),
+    generateBuildTag(ts),
   ]);
+  let clientInfo = getClientInfo();
+  try { const o = JSON.parse(clientInfo); o['X-Client-Build'] = buildTag; clientInfo = JSON.stringify(o); } catch (_) {}
 
   const headers: Record<string, string> = {
     'User-Agent':      USER_AGENT,
@@ -128,7 +132,8 @@ async function buildHeaders(
     'Connection':      'keep-alive',
     'X-Client-Token':  token,
     'x-tr-signature':  signature,
-    'X-Client-Info':   getClientInfo(),
+    'X-Client-Info':   clientInfo,
+    'X-Client-Build':  buildTag,
     'X-Client-Status': '0',
     'X-Play-Mode':     '2',
   };

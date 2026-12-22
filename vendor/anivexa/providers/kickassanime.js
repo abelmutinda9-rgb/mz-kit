@@ -15,12 +15,17 @@ import {
   SHOW_IDENTITY_TTL,
 } from "../core/smartcache.js";
 
-const BASE     = "https://kaa.lt";
+// KickAssAnime moved from kaa.lt to kaa.al (Dec 2026). Remote config
+// (config.domains.kickassanime) can point it somewhere new without an app update.
+const KAA_DOMAINS = ["https://kaa.al", "https://kaa.lt"];
+let BASE = KAA_DOMAINS[0];
+const kaaBase = async () => (BASE = (globalThis.MZ && MZ.domain ? await MZ.domain("kickassanime", KAA_DOMAINS) : BASE));
 const HLS_BASE = "https://hls.krussdomi.com/manifest";
 const UA       = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
 const H        = { "User-Agent": UA, Accept: "application/json" };
 
 async function kaaSearch(query) {
+  await kaaBase();
   const res = await fetch(`${BASE}/api/fsearch`, {
     method: "POST",
     headers: { ...H, "Content-Type": "application/json" },
@@ -32,6 +37,7 @@ async function kaaSearch(query) {
 }
 
 async function kaaShowInfo(showSlug) {
+  await kaaBase();
   const res = await fetch(`${BASE}/api/show/${showSlug}`, { headers: H });
   if (!res.ok) throw new Error(`kaa show HTTP ${res.status}: ${showSlug}`);
   return res.json();

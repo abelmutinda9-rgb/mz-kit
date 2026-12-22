@@ -11,6 +11,21 @@ export async function get(url, headers = {}, opts = {}) {
   return text;
 }
 export const getJson = async (url, headers, opts) => JSON.parse(await get(url, headers, opts));
+// Like get(), but when the site answers with a bot check (Cloudflare / DDoS-Guard)
+// it passes the check once in the app's hidden browser and retries with its cookies.
+const GUARD = /just a moment|cf-chl|challenge-platform|ddos-guard|checking your browser/i;
+export async function guardedGet(url, headers = {}, opts = {}) {
+  const origin = new URL(url).origin;
+  const pass = await MZ.browserCookies(origin + "/", { cachedOnly: true }).catch(() => null);
+  const h = (p) => Object.assign({}, headers, p ? { Cookie: [headers.Cookie, p.cookie].filter(Boolean).join("; ") } : {}, p && p.ua ? { "User-Agent": p.ua } : {});
+  const first = await get(url, h(pass && pass.cookie ? pass : null), Object.assign({}, opts, { raw: true }));
+  const text = await first.text();
+  if (first.status >= 200 && first.status < 300 && !GUARD.test(text.slice(0, 3000))) return text;
+  const fresh = await MZ.browserCookies(origin + "/", { fresh: true }).catch(() => null);
+  if (!fresh) throw new Error("HTTP " + first.status + " (bot check) " + url);
+  return get(url, h(fresh), opts);
+}
+export const guardedJson = async (url, headers, opts) => JSON.parse(await guardedGet(url, headers, opts));
 export async function post(url, body, headers = {}, opts = {}) {
   const form = typeof body === "string" ? body : new URLSearchParams(body).toString();
   const r = await fetch(url, { method: "POST", body: form, redirect: opts.redirect, timeout: opts.timeout || 12000,

@@ -1,10 +1,10 @@
 import "../shims/globals.js";
 import { freeshot, freeshotChannels } from "../vendor/easyproxy/livesites.js";
-import { resolveHost, hostOf } from "../vendor/easyproxy/hosts.js";
 // Live TV from EasyProxy (MIT), on the phone. Channel ids come from channels().
+const DOMAINS = ["https://freeshot.live"];
 MZ.register({
   id: "freeshot",
   kinds: ["live"],
-  async channels() { return freeshotChannels(); },
-  async extract(req) { return freeshot("https://freeshot.live/live-tv/" + req.channelId); },
+  async channels() { return MZ.withDomain("freeshot", DOMAINS, (base) => freeshotChannels(base)); },
+  async extract(req) { return MZ.withDomain("freeshot", DOMAINS, (base) => freeshot(base + "/live-tv/" + req.channelId)); },
 });

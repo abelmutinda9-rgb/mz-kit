@@ -60,6 +60,14 @@ async function md5Hex(data: string | Uint8Array): Promise<string> { return nodeC
 async function hmacMd5(keyBytes: Uint8Array, message: string): Promise<ArrayBuffer> { const b=nodeCrypto.createHmac('md5',Buffer.from(keyBytes)).update(message).digest(); return b.buffer.slice(b.byteOffset,b.byteOffset+b.length); }
 // ─── Token & signature generators ─────────────────────────────────────────────
 
+// X-Client-Build tag (ported from MovieBox-TUI crypto.rs, PR #232). Without it
+// MovieBox serves a ~23 s placeholder clip instead of the real stream.
+const STOCK_CERT_SHA256 = '03d4b741632d136bc23e2de4c6adcdb7712f1980b619c183221801730bbd0410';
+export async function generateBuildTag(ts: number, randPart: number = Math.floor(Math.random() * 1000), cert: string = STOCK_CERT_SHA256): Promise<string> {
+  const stamp = `${Math.floor(ts / 1000)}${String(ts % 1000).padStart(3, '0')}000${randPart}`;
+  return `${stamp}.${await md5Hex(cert + 'oneroom' + stamp)}`;
+}
+
 export async function generateClientToken(ts: number): Promise<string> {
   const tsStr = String(ts);
   const reversed = tsStr.split('').reverse().join('');

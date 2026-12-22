@@ -3,13 +3,13 @@ import { fetchHtml } from "../http.js";
 import { parseHomeSections, parseSchedulePayload } from "./parse.js";
 import type { EventDay, EventsFeed, EventSection } from "./types.js";
 
-const BASE = DLHD_BASE.replace(/\/+$/, "");
+const base = () => DLHD_BASE.replace(/\/+$/, "");
 const FEED_TTL_MS = 2 * 60 * 1000;
 
 let feedCache: { at: number; feed: EventsFeed } | null = null;
 
 async function fetchRemoteDays(endpoint: string): Promise<EventDay[]> {
-  const payload = await fetchHtml(`${BASE}${endpoint}`, `${BASE}/`);
+  const payload = await fetchHtml(`${base()}${endpoint}`, `${base()}/`);
   return parseSchedulePayload(payload) ?? [];
 }
 
@@ -17,7 +17,7 @@ export async function fetchEventsFeed(): Promise<EventsFeed> {
   if (feedCache && Date.now() - feedCache.at < FEED_TTL_MS) {
     return feedCache.feed;
   }
-  const home = await fetchHtml(`${BASE}/`, `${BASE}/`);
+  const home = await fetchHtml(`${base()}/`, `${base()}/`);
   const homeSections = parseHomeSections(home);
   const remoteDays = await Promise.all(
     homeSections.map((section) =>

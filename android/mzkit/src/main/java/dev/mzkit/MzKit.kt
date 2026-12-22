@@ -311,6 +311,7 @@ class MzKit private constructor(context: Context, private val manifestUrl: Strin
                         "mzFetch" -> doFetch(p)
                         "mzStorage" -> doStorage(p)
                         "mzSniff" -> JSONObject().put("url", Sniffer.sniff(app, p))
+                        "mzCookies" -> Sniffer.cookies(app, p)
                         "mzLog" -> { Log.d(TAG, p.optString("msg")); JSONObject() }
                         else -> JSONObject().put("error", "unsupported")
                     }

@@ -14,8 +14,8 @@ What lives where now:
 | Freeshot, Matchora, HTSport, TVizle | `vendor/easyproxy/livesites.js` -> plugins `freeshot`, `htsport`, `tvizle` + `hosts` | phone |
 | Turnstile / FlareSolverr, WARP, Tor, ClearKey + MPD->HLS, DVR, admin dashboard, playlist builder, all other extractors | this folder | server |
 
-Left out on purpose: the prebuilt `easyproxy.apk`. The Widevine device file
-(`extractors/widevine-device.wvd`) is included for the server only; the phone engine never uses it.
+Left out on purpose: the prebuilt `easyproxy.apk`. The Widevine device file is not stored in the repo; a server that needs it
+reads it from `WIDEVINE_DEVICE_PATH`. The phone engine never uses it.
 The upstream Docker publish workflow was removed (it pushed to the upstream image name).
 
 ## Run it
