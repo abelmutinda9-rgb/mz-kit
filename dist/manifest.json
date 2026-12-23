@@ -1,21 +1,22 @@
 {
   "schema": 2,
   "api": 2,
-  "release": 9,
+  "release": 10,
   "name": "Core",
-  "updated": "2026-12-22T09:08:02.484Z",
+  "updated": "2026-12-23T01:57:33.192Z",
   "minAppBuild": 5,
   "prelude": {
     "file": "prelude.js",
-    "sha256": "89aea7ab777f03679f29eb036678af2204a280db5cfa767ceb2d27328f3f987e",
-    "version": 19
+    "sha256": "a2c18bc998c0c833feef4ecaac67d6a012b24ca0e605a164f0e3acf5771e1e88",
+    "version": 20
   },
   "race": {
     "providerTimeoutMs": 6000,
     "graceAfterFirstMs": 2500,
     "hardDeadlineMs": 9000,
     "validateTimeoutMs": 3500,
-    "cacheMinutes": 180
+    "cacheMinutes": 180,
+    "liveValidateTimeoutMs": 5000
   },
   "config": {
     "profiles": {
@@ -57,6 +58,7 @@
         "https://htsport.org"
       ],
       "daddylive": [
+        "https://dlstreams.pk",
         "https://thedaddy.li",
         "https://dlhd.dad",
         "https://daddylive.dad",
@@ -288,10 +290,10 @@
       "enabled": true,
       "priority": 92,
       "wave": 1,
-      "version": 1,
-      "sha256": "94ae767870d60b02cd5c0d5812906ecf7fd9447c222bb3e77ca95e6912ceeec0",
+      "version": 2,
+      "sha256": "e6181e84686e60122e407cb6600d9c4072e2f7d837dd8b5430b77f6033728790",
       "file": "plugins/freetv.js",
-      "bytes": 2075
+      "bytes": 2317
     },
     {
       "id": "moviebox-live",
@@ -361,6 +363,7 @@
       "needs": [
         "browser"
       ],
+      "noValidate": true,
       "version": 2,
       "sha256": "55aa67fe2e101b90f251ddd5feff39e2dac39d447a77503899f2431e9767de50",
       "file": "plugins/ppv.js",
@@ -432,10 +435,10 @@
       "enabled": true,
       "priority": 60,
       "wave": 1,
-      "version": 4,
-      "sha256": "0b06f5cec2fb6e9199de4263049a4f76dacb86cf63650351921c79db1b1423c3",
+      "version": 5,
+      "sha256": "82e6172230832b72a12bc17b68bc8c7f7396c7a5030f53864598a69c4b063998",
       "file": "plugins/daddylive.js",
-      "bytes": 19463
+      "bytes": 19486
     },
     {
       "id": "tvizle",
@@ -635,8 +638,8 @@
   ],
   "bundle": {
     "file": "core.js",
-    "sha256": "a2bfcd597c96513a6bc38024810a02975b859fb1b3842d3207804589ac3a3008",
-    "bytes": 1318018
+    "sha256": "2016994bb4cc7deb002f7327c8a68f75af1d8224b803866789150f62dd06f95d",
+    "bytes": 1322607
   },
   "revoked": [],
   "signature": {
