@@ -369,7 +369,7 @@
       if (kind === "tiny") return { ok: false, why: "video empty" };
       if (kind === "image" || kind === "other") s.live = Object.assign({}, s.live || {}, { unwrap: true });
       return { ok: true, why: "video " + (kind === "other" ? "hidden" : kind) };
-    } catch (e) { return { ok: true, why: "playlist (video check timed out)" }; }
+    } catch (e) { return { ok: true, soft: true, why: "playlist (video check timed out)" }; }
   }
   MZ.validate = async (s, opts = {}) => {
     if (!s || !s.url) return { ok: false, why: "no url" };
@@ -429,9 +429,16 @@
     let firstResolve; const first = new Promise((res) => (firstResolve = res));
     let allResolve; const all = new Promise((res) => (allResolve = res));
     const seen = new Set(); let left = jobs.length, grace = null, checking = 0;
+    // Link checks run a few at a time so they don't choke a slow phone connection.
+    const slow = []; const waiting = []; let active = 0; const maxChecks = r.validateConcurrency || 6;
+    const pumpChecks = () => { while (active < maxChecks && waiting.length) { active++; waiting.shift()().finally(() => { active--; pumpChecks(); }); } };
+    const queueCheck = (fn) => { waiting.push(fn); pumpChecks(); };
     const finish = () => {
       if (session.done) return; session.done = true; clearTimeout(hard); clearTimeout(grace);
-      session.streams.sort((a, b) => (b.checked === true) - (a.checked === true) || b.score - a.score);
+      // nothing passed in time: hand back the links that only timed out rather than nothing
+      if (!session.streams.length && slow.length) session.streams.push(...slow);
+      // links whose video was actually fetched go first, then ones only the playlist answered for
+      session.streams.sort((a, b) => (b.checked === true) - (a.checked === true) || (!!a.soft) - (!!b.soft) || b.score - a.score);
       firstResolve(session.streams[0] || null); allResolve(session.streams);
       emit("done", { session: session.id, count: session.streams.length });
     };
@@ -440,7 +447,7 @@
     const accept = (s) => {
       if (session.done) return;
       session.streams.push(s);
-      if (session.streams.length === 1 || s.checked) firstResolve(s);
+      if (r.validate === false || !s.soft) firstResolve(s);
       if (opts.onStream) { try { opts.onStream(s); } catch (_) {} }
       emit("stream", { session: session.id, stream: s });
       if (!grace) grace = setTimeout(finish, r.graceAfterFirstMs);
@@ -455,12 +462,14 @@
           if (seen.has(s.url) || badUrls.has(s.url) || blockedHost(s.url)) return; seen.add(s.url);
           const item = Object.assign({ source: job.id, priority: prio(job.id), score: score(job.id), ms: Date.now() - t0 }, s);
           if (isPlaceholder(item)) { MZ.note(job.id, "placeholder"); return; }
-          if (r.validate === false) return accept(item);
+          const meta = cfg.meta[job.id] || {};
+          if (r.validate === false || meta.noValidate) return accept(item);
           checking++;
-          MZ.validate(item, { deep: !!r.deep, timeoutMs: (cfg.meta[job.id] && cfg.meta[job.id].validateTimeoutMs) || undefined }).then((v) => {
-            item.checked = v.ok; item.check = v.why;
-            if (v.ok) accept(item); else MZ.note(job.id, "badlink");
-          }).finally(() => { checking--; maybeDone(); });
+          queueCheck(() => MZ.validate(item, { deep: !!r.deep && !meta.noDeep, timeoutMs: meta.validateTimeoutMs || r.validateTimeoutMs || undefined }).then((v) => {
+            item.checked = v.ok; item.check = v.why; if (v.soft) item.soft = true;
+            if (v.ok) accept(item);
+            else { MZ.note(job.id, "badlink"); if (/timeout|abort/i.test(v.why || "")) slow.push(Object.assign(item, { checked: false, soft: true })); }
+          }).finally(() => { checking--; maybeDone(); }));
         });
       }).catch(() => record(job.id, false, Date.now() - t0)).finally(() => { left--; maybeDone(); });
     });
@@ -469,13 +478,24 @@
   const pluginJobs = (req, list) => list.filter((id) => plugins[id]).map((id) => ({ id, run: () => MZ.run(id, req), timeoutMs: (cfg.meta[id] && cfg.meta[id].timeoutMs) || undefined }));
 
   // Every working link for a movie / episode / anime episode, best first.
+  // One search per title at a time: a prefetch started on the details page is
+  // reused when the user taps Play, instead of starting again from zero.
+  const inflight = new Map();
+  const searchFor = (req, opts, r, key) => {
+    const plain = !opts.only && !opts.noCache && !opts.onStream && !opts.sources && !opts.kinds;
+    const hit = plain && inflight.get(key);
+    if (hit && !hit.session.done) return hit;
+    const run = race(pluginJobs(req, opts.only || ids(req.kind, opts)), r, opts);
+    run.all.then((streams) => cachePut(key, streams, req.kind === "live" ? r.liveCacheMinutes : r.cacheMinutes));
+    if (plain) { inflight.set(key, run); run.all.finally(() => { if (inflight.get(key) === run) inflight.delete(key); }); }
+    return run;
+  };
   MZ.resolve = async (req, opts = {}) => {
     await loadStats();
     const r = Object.assign({}, cfg.race, opts); const key = reqKey(req);
     if (!opts.noCache) { const c = await cacheGet(key); if (c) return { ok: true, streams: c.streams, cached: true }; }
-    const { all, session } = race(pluginJobs(req, opts.only || ids(req.kind, opts)), r, opts);
+    const { all, session } = searchFor(req, opts, r, key);
     const streams = await all;
-    cachePut(key, streams, req.kind === "live" ? r.liveCacheMinutes : r.cacheMinutes);
     return { ok: streams.length > 0, streams, session: session.id };
   };
   // Returns as soon as ONE checked link is ready; the rest keep arriving as
@@ -484,8 +504,7 @@
     await loadStats();
     const r = Object.assign({}, cfg.race, opts); const key = reqKey(req);
     if (!opts.noCache) { const c = await cacheGet(key); if (c) return { ok: true, stream: c.streams[0], backups: c.streams.slice(1), cached: true }; }
-    const { first, all, session } = race(pluginJobs(req, opts.only || ids(req.kind, opts)), r, opts);
-    all.then((streams) => cachePut(key, streams, req.kind === "live" ? r.liveCacheMinutes : r.cacheMinutes));
+    const { first, session } = searchFor(req, opts, r, key);
     const stream = await first;
     return { ok: !!stream, stream, session: session.id, backups: session.streams.filter((s) => s !== stream) };
   };
@@ -534,9 +553,16 @@
   const nkey = (n) => n.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/&/g, "and").replace(/[^a-z0-9]+/g, " ").trim();
   // ---- logos for channels whose source sends none (iptv-org database, public domain)
   const LOGOS_URL = "https://raw.githubusercontent.com/abelmutinda9-rgb/mz-kit/main/dist/logos.json";
-  const logoKey = (n) => String(n || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
+  // Keep in step with logoKey() in tools/logos.mjs.
+  const LOGO_SYN = [[/\bpro\s*7\b/g, "prosieben"], [/\bkabel\s*1\b/g, "kabel eins"], [/\bt rk\b/g, "turk"]];
+  const logoLatin = (n) => { let x = String(n || "").toLowerCase(); for (const [r, v] of LOGO_SYN) x = x.replace(r, v);
+    return x.normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
     .replace(/sp0rt/g, "sport").replace(/&/g, "and").replace(/\(.*?\)|\[.*?\]/g, " ")
-    .replace(/\b(hd|fhd|uhd|sd|4k|hdr|tv|channel|television|\d{3,4}p|vip|plus)\b|\+/g, " ").replace(/[^a-z0-9]+/g, "");
+    .replace(/\b(hd|fhd|uhd|sd|4k|hdr|tv|channel|television|\d{3,4}p|vip|plus)\b|\+/g, " ").replace(/[^a-z0-9]+/g, ""); };
+  const logoKey = (n) => logoLatin(n) || String(n || "").toLowerCase().normalize("NFKC").replace(/\(.*?\)|\[.*?\]/g, " ").replace(/[^\p{L}\p{N}]+/gu, "");
+  // Our country codes vs the logo database's (it uses UK, and real countries for regions).
+  const LOGO_CC = { GB: ["UK"], ARAB: ["SA", "AE", "QA", "EG", "LB", "KW"], BALKANS: ["RS", "HR", "BA", "SI", "MK", "ME"], LATAM: ["MX", "AR", "CO", "CL"] };
+  const LOGO_FAMILY = /\s+(premium|premuim|bar|event|live|extra|select|special|max|ultra|classics?|fun|action|hits?)?\s*\d*\s*\+?\s*$/i;
   const LOGO_COUNTRY_WORDS = /\s+(france|romania|poland|czech|cz|uk|usa|us|spain|espana|italy|italia|germany|deutschland|portugal|brasil|brazil|arg|argentina|mexico|mx|turkey|serbia|croatia|greece|netherlands|belgium|arabia|arab|ksa|mena|asia|africa|canada|australia|india|israel|hungary|bulgaria|slovakia|denmark|sweden|norway|finland|east|west|latam|latino)$/i;
   // Main spoken language by country, so apps can show English channels first or only.
   const LANG = { US: "en", GB: "en", IE: "en", AU: "en", NZ: "en", CA: "en", KE: "en", NG: "en", ZA: "en", GH: "en", UG: "en", TZ: "en", ZM: "en", ZW: "en", RW: "en", JM: "en", TT: "en", PH: "en", SG: "en", MT: "en",
@@ -544,31 +570,55 @@
     ARAB: "ar", AE: "ar", SA: "ar", QA: "ar", EG: "ar", MA: "ar", DZ: "ar", TN: "ar", IQ: "ar", JO: "ar", LB: "ar", KW: "ar", PL: "pl", RO: "ro", RU: "ru", UA: "uk", BG: "bg", GR: "el", HR: "hr", RS: "sr", BA: "bs", BALKANS: "sr",
     AL: "sq", HU: "hu", CZ: "cs", SK: "sk", SE: "sv", DK: "da", NO: "no", FI: "fi", IL: "he", IR: "fa", IN: "hi", PK: "ur", ID: "id", MY: "ms", TH: "th", VN: "vi", CN: "zh", JP: "ja", KR: "ko" };
   let logoMap = null; let logoLoading = null;
-  async function fillLogos(list) {
+  const LOGO_STORE = "mz:logos2";
+  function logoLookup(idx, pre, e) {
+    const s1 = e.name.replace(LOGO_COUNTRY_WORDS, ""); const s2 = s1.replace(/\s*\d+\s*\+?\s*$/, ""); const s3 = s2.replace(LOGO_FAMILY, "");
+    const keys = [...new Set([logoKey(e.name), logoKey(s1), logoKey(s2), logoKey(s3)])].filter(Boolean);
+    const ccs = [e.country || "", ...(LOGO_CC[e.country] || [])];
+    for (const k of keys) {
+      for (const cc of ccs) { const i = idx.c[k + "|" + cc]; if (i !== undefined) return i; }
+      if (idx.n[k] !== undefined) return idx.n[k];
+    }
+    if (idx.m) for (const k of keys) if (idx.m[k] !== undefined) return idx.m[k];
+    // close names in the same country: "WDR" -> "WDR Fernsehen", "BBC One London" -> "BBC One"
+    for (const k of keys) for (const cc of ccs) {
+      const L = pre[cc]; if (!L) continue;
+      if (k.length >= 3) { const h = L.find((x) => x.startsWith(k)); if (h) return idx.c[h + "|" + cc]; }
+      let h = null; for (const x of L) if (x.length >= 5 && x.length < k.length && k.startsWith(x)) h = x;
+      if (h) return idx.c[h + "|" + cc];
+    }
+    return null;
+  }
+  async function loadLogoIndex(missing) {
+    const r = await fetch((cfg.config && cfg.config.logosUrl) || LOGOS_URL, { timeout: 30000 });
+    if (r.status >= 400) throw new Error("logos HTTP " + r.status);
+    const idx = await r.json();
+    const url = (i) => { const x = idx.urls[i]; const m = /^(\d+):/.exec(x); return m ? idx.prefixes[+m[1]] + x.slice(m[0].length) : x; };
+    const pre = {};
+    for (const ck of Object.keys(idx.c)) { const j = ck.lastIndexOf("|"); const cc = ck.slice(j + 1); (pre[cc] || (pre[cc] = [])).push(ck.slice(0, j)); }
+    for (const cc in pre) pre[cc].sort((a, b) => a.length - b.length);
+    const map = Object.assign({}, logoMap && logoMap.exp > Date.now() ? logoMap.map : {});
+    for (const e of missing) { const hit = logoLookup(idx, pre, e); map[e.key] = hit === null || hit === undefined ? 0 : url(hit); }
+    logoMap = { exp: Date.now() + 7 * 86400000, map };
+    MZ.storage.set(LOGO_STORE, JSON.stringify(logoMap)).catch(() => {});
+  }
+  const applyLogos = (list) => { let n = 0; if (logoMap) for (const e of list) if (!e.logo) { const l = logoMap.map[e.key]; if (l) { e.logo = l; n++; } } return n; };
+  // Fills logos in place. If the logo list is slow to download, the fill finishes
+  // later and onLate(count) runs, so saved channel lists get their logos too.
+  async function fillLogos(list, onLate) {
     const missing = list.filter((e) => !e.logo);
-    if (!missing.length) return;
-    if (!logoMap) { try { const raw = await MZ.storage.get("mz:logos"); if (raw) logoMap = JSON.parse(raw); } catch (_) {} }
+    if (!missing.length) return 0;
+    if (!logoMap) { try { const raw = await MZ.storage.get(LOGO_STORE); if (raw) logoMap = JSON.parse(raw); } catch (_) {} }
     const unknown = (m) => missing.filter((e) => !(e.key in m.map)).length;
     if (!logoMap || logoMap.exp < Date.now() || unknown(logoMap) > Math.max(50, missing.length * 0.05)) {
-      if (!logoLoading) logoLoading = (async () => {
-        const r = await fetch((cfg.config && cfg.config.logosUrl) || LOGOS_URL, { timeout: 30000 });
-        if (r.status >= 400) throw new Error("logos HTTP " + r.status);
-        const idx = await r.json();
-        const url = (i) => { const x = idx.urls[i]; const m = /^(\d+):/.exec(x); return m ? idx.prefixes[+m[1]] + x.slice(m[0].length) : x; };
-        const map = Object.assign({}, logoMap && logoMap.exp > Date.now() ? logoMap.map : {});
-        for (const e of missing) {
-          const s1 = e.name.replace(LOGO_COUNTRY_WORDS, ""); const s2 = s1.replace(/\s*\d+\s*$/, "");
-          const keys = [...new Set([logoKey(e.name), logoKey(s1), logoKey(s2)])].filter(Boolean);
-          let hit = null;
-          for (const k of keys) { const i = idx.c[k + "|" + (e.country || "")]; if (i !== undefined) { hit = i; break; } if (idx.n[k] !== undefined) { hit = idx.n[k]; break; } }
-          map[e.key] = hit === null ? 0 : url(hit);
-        }
-        logoMap = { exp: Date.now() + 7 * 86400000, map };
-        MZ.storage.set("mz:logos", JSON.stringify(logoMap)).catch(() => {});
-      })().finally(() => { logoLoading = null; });
-      try { await withTimeout(logoLoading, 8000); } catch (_) { logoLoading && logoLoading.then(() => fillLogos(list)).catch(() => {}); }
+      if (!logoLoading) logoLoading = loadLogoIndex(missing).finally(() => { logoLoading = null; });
+      const job = logoLoading;
+      try { await withTimeout(job, 8000); } catch (_) {
+        job.then(() => { const n = applyLogos(list); if (n && onLate) onLate(n); }).catch(() => {});
+        return applyLogos(list);
+      }
     }
-    if (logoMap) for (const e of missing) { const l = logoMap.map[e.key]; if (l) e.logo = l; }
+    return applyLogos(list);
   }
   let channelCache = null; let channelLoading = null;
   // Merge per-source channel lists into one list (same channel from several sources = one entry).
@@ -601,7 +651,7 @@
       e.sources.sort((a, b) => score(b.source) - score(a.source)); return e;
     }).sort((a, b) => b.sourceCount - a.sourceCount || a.name.localeCompare(b.name));
     if (MZ._annotate) { try { MZ._annotate(list); } catch (e) { MZ.log && MZ.log("annotate", String(e)); } }
-    await fillLogos(list).catch(() => {});
+    await fillLogos(list, () => { if (channelCache && channelCache.list === list) { saveChannels(list, Math.max(0, (channelCache.exp - Date.now()) / 3600000)); emit("channels", { count: list.length, logos: true }); } }).catch(() => {});
     return list;
   }
   const saveChannels = (list, hours) => {
@@ -638,6 +688,12 @@
     if (!channelCache) { try { const raw = await MZ.storage.get("mz:channels"); if (raw) { const c = JSON.parse(raw); if (c && Array.isArray(c.list) && c.list.length) channelCache = c; } } catch (_) {} }
     if (channelCache) {
       if (channelCache.exp <= Date.now()) refreshInBackground();
+      else if (!channelCache.logosChecked) {
+        // lists saved before the logo list arrived (or from older engines) get their logos now
+        channelCache.logosChecked = true; const saved = channelCache;
+        const done = (n) => { if (n && channelCache === saved) { MZ.storage.set("mz:channels", JSON.stringify(saved)).catch(() => {}); emit("channels", { count: saved.list.length, logos: true }); } };
+        fillLogos(saved.list, done).then(done).catch(() => {});
+      }
       return channelCache.list;
     }
     const live = refreshInBackground();
@@ -687,7 +743,7 @@
     await loadStats();
     const ch = typeof channel === "string" ? await MZ.channel(channel) : channel;
     if (!ch) return { ok: false, streams: [], error: "unknown channel" };
-    const r = Object.assign({}, cfg.race, { providerTimeoutMs: cfg.race.providerTimeoutMs * 2, hardDeadlineMs: cfg.race.hardDeadlineMs + 4000, deep: false, validate: false }, opts);
+    const r = Object.assign({}, cfg.race, { providerTimeoutMs: cfg.race.providerTimeoutMs * 2, hardDeadlineMs: cfg.race.hardDeadlineMs + 4000, deep: true, validate: true, validateTimeoutMs: cfg.race.liveValidateTimeoutMs || 5000 }, opts);
     const key = "live:" + (ch.key || ch.name);
     if (!opts.noCache) { const c = await cacheGet(key); if (c) return { ok: true, stream: c.streams[0], streams: c.streams, cached: true }; }
     const jobs = (ch.sources || []).filter((s) => plugins[s.source] && enabled(s.source) && needsMet(s.source) && srcAllowed(s, ch.country))

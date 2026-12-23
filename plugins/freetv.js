@@ -9,7 +9,7 @@ const LISTS = [
 ];
 let mem = null;
 const attr = (line, k) => (line.match(new RegExp(k + '="([^"]*)"')) || [])[1] || "";
-function parse(text, lang, out) {
+function parse(text, lang, out, seen) {
   const lines = String(text || "").split(/\r?\n/);
   for (let i = 0; i < lines.length; i++) {
     const l = lines[i]; if (!l.startsWith("#EXTINF")) continue;
@@ -23,18 +23,22 @@ function parse(text, lang, out) {
     if (!/^https?:\/\//.test(url)) continue;
     const tvg = attr(l, "tvg-id"); const name = l.slice(l.lastIndexOf(",") + 1).replace(/\s*\((\d{3,4}p|Geo-blocked|Not 24\/7)\)/gi, "").replace(/\s*\[[^\]]*\]/g, "").trim();
     const cc = ((tvg.match(/\.([a-z]{2})(@|$)/) || [])[1] || "").toUpperCase();
-    const id = (tvg || name).replace(/[^A-Za-z0-9@.]+/g, "") + "~" + out.length.toString(36);
-    if (out.some((c) => c.url === url)) continue;
-    out.push({ id, name, group: (attr(l, "group-title").split(";")[0] || "General"), logo: attr(l, "tvg-logo") || null, country: cc === "UK" ? "GB" : cc || null, language: lang || (cc === "KE" && /swahili|kiswahili/i.test(l) ? "sw" : null) || (cc === "KE" ? "en" : null),
+    if (seen.urls.has(url)) continue; seen.urls.add(url);
+    // Stable id: the channel's own tvg-id (or name), numbered only among its own
+    // feeds, so ids stay the same when the public list adds or drops other channels.
+    const base = (tvg || name).replace(/[^A-Za-z0-9@.]+/g, "");
+    const dup = seen.bases.get(base) || 0; seen.bases.set(base, dup + 1);
+    const id = dup ? base + "~" + dup : base;
+    out.push({ id, base, name, group: (attr(l, "group-title").split(";")[0] || "General"), logo: attr(l, "tvg-logo") || null, country: cc === "UK" ? "GB" : cc || null, language: lang || (cc === "KE" && /swahili|kiswahili/i.test(l) ? "sw" : null) || (cc === "KE" ? "en" : null),
       url, headers, geo: /Geo-blocked/i.test(l), notAlways: /Not 24\/7/i.test(l) });
   }
 }
 async function load() {
   if (mem && mem.exp > Date.now()) return mem.list;
-  try { const raw = await MZ.storage.get("mz:freetv"); if (raw) { const c = JSON.parse(raw); if (c.exp > Date.now()) { mem = c; return c.list; } } } catch (_) {}
-  const out = [];
-  for (const [url, lang] of LISTS) { try { const r = await fetch(url, { timeout: 15000 }); if (r.status < 400) parse(await r.text(), lang, out); } catch (_) {} }
-  if (out.length) { mem = { exp: Date.now() + 12 * 3600000, list: out }; MZ.storage.set("mz:freetv", JSON.stringify(mem)).catch(() => {}); }
+  try { const raw = await MZ.storage.get("mz:freetv2"); if (raw) { const c = JSON.parse(raw); if (c.exp > Date.now()) { mem = c; return c.list; } } } catch (_) {}
+  const out = []; const seen = { urls: new Set(), bases: new Map() };
+  for (const [url, lang] of LISTS) { try { const r = await fetch(url, { timeout: 15000 }); if (r.status < 400) parse(await r.text(), lang, out, seen); } catch (_) {} }
+  if (out.length) { mem = { exp: Date.now() + 12 * 3600000, list: out }; MZ.storage.set("mz:freetv2", JSON.stringify(mem)).catch(() => {}); }
   return out;
 }
 MZ.register({
@@ -42,7 +46,11 @@ MZ.register({
   kinds: ["live"],
   async channels() { return (await load()).map(({ id, name, group, logo, country, language }) => ({ id, name, group, logo, country, language })); },
   async extract(req) {
-    const c = (await load()).find((x) => x.id === req.channelId); if (!c) return [];
-    return [{ url: c.url, type: /\.mpd/i.test(c.url) ? "dash" : "hls", quality: "Free", headers: c.headers, language: c.language }];
+    const list = await load(); const want = String(req.channelId || "");
+    // exact id first; older saved ids ("Name~1a") fall back to every feed of that channel
+    const exact = list.find((x) => x.id === want);
+    const base = want.split("~")[0];
+    const feeds = [exact, ...list.filter((x) => x !== exact && (x.base || x.id.split("~")[0]) === base)].filter(Boolean);
+    return feeds.slice(0, 3).map((c, i) => ({ url: c.url, type: /\.mpd/i.test(c.url) ? "dash" : "hls", quality: i ? "Free " + (i + 1) : "Free", headers: c.headers, language: c.language }));
   },
 });

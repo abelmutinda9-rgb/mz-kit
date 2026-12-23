@@ -5,7 +5,8 @@
     "graceAfterFirstMs": 2500,
     "hardDeadlineMs": 9000,
     "validateTimeoutMs": 3500,
-    "cacheMinutes": 180
+    "cacheMinutes": 180,
+    "liveValidateTimeoutMs": 5000
   },
   "config": {
     "profiles": {
@@ -47,6 +48,7 @@
         "https://htsport.org"
       ],
       "daddylive": [
+        "https://dlstreams.pk",
         "https://thedaddy.li",
         "https://dlhd.dad",
         "https://daddylive.dad",
@@ -282,7 +284,8 @@
       "wave": 1,
       "needs": [
         "browser"
-      ]
+      ],
+      "noValidate": true
     },
     {
       "id": "espn",

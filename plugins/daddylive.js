@@ -9,7 +9,7 @@ import { setDlhdBase } from "../vendor/daddylive/config.ts";
 
 // DaddyLive changes domains often. Known ones are tried in order; remote
 // config (config.domains.daddylive) can add more without an app update.
-const DOMAINS = ["https://thedaddy.li", "https://dlhd.dad", "https://daddylive.dad", "https://thedaddy.to", "https://dlhd.sx", "https://daddylivestream.com"];
+const DOMAINS = ["https://dlstreams.pk", "https://thedaddy.li", "https://dlhd.dad", "https://daddylive.dad", "https://thedaddy.to", "https://dlhd.sx", "https://daddylivestream.com"];
 const onDomain = (fn) => MZ.withDomain("daddylive", DOMAINS, async (base) => { setDlhdBase(base); return fn(); });
 const nonEmpty = (list) => { if (!list || !list.length) throw new Error("empty"); return list; };
 
