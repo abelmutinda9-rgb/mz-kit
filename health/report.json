@@ -1,10 +1,10 @@
 {
-  "at": "2026-12-24T11:27:33.230Z",
-  "release": 10,
+  "at": "2026-12-24T13:31:34.415Z",
+  "release": 11,
   "domains": {
     "htsport": {
       "base": null,
-      "at": 1798111563652,
+      "at": 1798119004635,
       "errors": [
         "rabona.name: HTTP 401 https://rabona.name/",
         "socceron.name: fetch failed: fetch failed",
@@ -13,23 +13,20 @@
       ]
     },
     "freeshot": {
-      "base": null,
-      "at": 1798111569094,
-      "errors": [
-        "freeshot.live: freeshot: stream not found"
-      ]
+      "base": "https://freeshot.live",
+      "at": 1798119009496
     },
     "daddylive": {
       "base": "https://dlstreams.pk",
-      "at": 1798111572046
+      "at": 1798119010226
     },
     "tvizle": {
       "base": "https://tvizle.tr",
-      "at": 1798111612855
+      "at": 1798119052334
     },
     "animepahe": {
       "base": null,
-      "at": 1798111619301,
+      "at": 1798119059747,
       "errors": [
         "animepahe.su: unexpected token: '<'",
         "animepahe.ru: unexpected token: '<'",
@@ -39,7 +36,7 @@
     },
     "reanime": {
       "base": "https://reanime.cz",
-      "at": 1798111619654
+      "at": 1798119060042
     }
   },
   "rows": [
@@ -57,10 +54,10 @@
       "id": "vidprime",
       "kind": "movie",
       "needs": [],
-      "links": 3,
+      "links": 2,
       "playable": 1,
       "error": null,
-      "ms": 849,
+      "ms": 8580,
       "status": "ok"
     },
     {
@@ -70,7 +67,7 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 314,
+      "ms": 55,
       "status": "failing"
     },
     {
@@ -82,7 +79,7 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 3450,
+      "ms": 4070,
       "status": "needs-wasm"
     },
     {
@@ -92,7 +89,7 @@
       "links": 7,
       "playable": 2,
       "error": null,
-      "ms": 1628,
+      "ms": 1680,
       "status": "ok"
     },
     {
@@ -102,7 +99,7 @@
       "links": 1,
       "playable": 1,
       "error": null,
-      "ms": 474,
+      "ms": 810,
       "status": "ok"
     },
     {
@@ -112,7 +109,7 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 4299,
+      "ms": 4305,
       "status": "failing"
     },
     {
@@ -122,7 +119,7 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 100,
+      "ms": 60,
       "status": "failing"
     },
     {
@@ -132,7 +129,7 @@
       "links": 1,
       "playable": 1,
       "error": null,
-      "ms": 667,
+      "ms": 625,
       "status": "ok"
     },
     {
@@ -142,7 +139,7 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 558,
+      "ms": 600,
       "status": "failing"
     },
     {
@@ -152,7 +149,7 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 124,
+      "ms": 88,
       "status": "failing"
     },
     {
@@ -171,23 +168,35 @@
       "tested": 5,
       "working": 5,
       "dead": [],
-      "ms": 1260,
+      "ms": 1156,
       "status": "ok"
     },
     {
       "id": "moviebox-live",
       "kind": "live",
       "needs": [],
-      "channels": 4386,
+      "channels": 4384,
       "links": 5,
       "tested": 5,
       "working": 5,
       "dead": [],
-      "ms": 6113,
+      "ms": 11295,
       "status": "ok"
     },
     {
       "id": "huhu",
+      "kind": "live",
+      "needs": [],
+      "channels": 9203,
+      "links": 5,
+      "tested": 5,
+      "working": 5,
+      "dead": [],
+      "ms": 5204,
+      "status": "ok"
+    },
+    {
+      "id": "vavoo",
       "kind": "live",
       "needs": [],
       "channels": 9083,
@@ -195,19 +204,7 @@
       "tested": 5,
       "working": 5,
       "dead": [],
-      "ms": 4727,
-      "status": "ok"
-    },
-    {
-      "id": "vavoo",
-      "kind": "live",
-      "needs": [],
-      "channels": 9082,
-      "links": 5,
-      "tested": 5,
-      "working": 5,
-      "dead": [],
-      "ms": 4783,
+      "ms": 5293,
       "status": "ok"
     },
     {
@@ -219,7 +216,7 @@
       "tested": 5,
       "working": 5,
       "dead": [],
-      "ms": 1750,
+      "ms": 1100,
       "status": "ok"
     },
     {
@@ -229,7 +226,7 @@
         "browser"
       ],
       "channels": 64,
-      "ms": 542,
+      "ms": 645,
       "status": "ok"
     },
     {
@@ -237,7 +234,7 @@
       "kind": "scores",
       "needs": [],
       "games": 208,
-      "ms": 2736,
+      "ms": 3167,
       "status": "ok"
     },
     {
@@ -245,7 +242,7 @@
       "kind": "live",
       "needs": [],
       "channels": 0,
-      "ms": 15353,
+      "ms": 15222,
       "status": "failing"
     },
     {
@@ -255,7 +252,7 @@
       "links": 4,
       "playable": 3,
       "error": null,
-      "ms": 1776,
+      "ms": 1833,
       "status": "ok"
     },
     {
@@ -269,7 +266,7 @@
       "dead": [
         "Viju Sport Ru"
       ],
-      "ms": 3665,
+      "ms": 3028,
       "status": "partly"
     },
     {
@@ -277,27 +274,26 @@
       "kind": "live",
       "needs": [],
       "channels": 899,
-      "links": 7,
+      "links": 6,
       "tested": 5,
-      "working": 2,
+      "working": 3,
       "dead": [
         "Headline News",
-        "RDS 2 CA",
-        "Starz Encore Black"
+        "RDS 2 CA"
       ],
-      "ms": 32981,
+      "ms": 30762,
       "status": "partly"
     },
     {
       "id": "tvizle",
       "kind": "live",
       "needs": [],
-      "channels": 66,
+      "channels": 63,
       "links": 5,
       "tested": 5,
       "working": 5,
       "dead": [],
-      "ms": 10780,
+      "ms": 12077,
       "status": "ok"
     },
     {
@@ -307,7 +303,7 @@
       "links": 0,
       "playable": 0,
       "error": "KAA: no search results for AniList 154587",
-      "ms": 496,
+      "ms": 561,
       "status": "failing"
     },
     {
@@ -317,7 +313,7 @@
       "links": 5,
       "playable": 3,
       "error": null,
-      "ms": 2946,
+      "ms": 3278,
       "status": "ok"
     },
     {
@@ -327,7 +323,7 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 106,
+      "ms": 95,
       "status": "failing"
     },
     {
@@ -337,7 +333,7 @@
       "links": 3,
       "playable": 3,
       "error": null,
-      "ms": 1535,
+      "ms": 1996,
       "status": "ok"
     },
     {
@@ -347,7 +343,7 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 1363,
+      "ms": 1481,
       "status": "failing"
     },
     {
@@ -357,7 +353,7 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 111,
+      "ms": 80,
       "status": "failing"
     },
     {
@@ -367,7 +363,7 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 788,
+      "ms": 589,
       "status": "failing"
     },
     {
@@ -377,7 +373,7 @@
       "links": 4,
       "playable": 3,
       "error": null,
-      "ms": 2784,
+      "ms": 1748,
       "status": "ok"
     },
     {
@@ -387,7 +383,7 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 1356,
+      "ms": 769,
       "status": "failing"
     },
     {
@@ -399,7 +395,7 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 406,
+      "ms": 407,
       "status": "needs-wasm"
     },
     {
@@ -411,7 +407,7 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 552,
+      "ms": 549,
       "status": "needs-wasm"
     },
     {
@@ -421,7 +417,7 @@
       "links": 0,
       "playable": 0,
       "error": null,
-      "ms": 56,
+      "ms": 44,
       "status": "failing"
     }
   ]
