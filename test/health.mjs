@@ -51,12 +51,17 @@ const domains = v(await host.call("MZ.domainStatus", [], 5000).catch(() => null)
 // Ready-made channel list for phones that have nothing saved yet (config.channelSnapshot).
 try {
   const snap = v(await host.call("MZ._i.loadChannels", [true], 180000));
-  if (Array.isArray(snap) && snap.length > 500) writeFileSync("health/channels.json", JSON.stringify({ at: new Date().toISOString(), list: snap }));
+  if (Array.isArray(snap) && snap.length > 500) {
+    // Small starter list for first launch: the 3,000 channels with the most sources, with only
+    // what playing needs. The full list replaces it in the background a few seconds later.
+    const slim = snap.slice(0, 3000).map((c) => ({ ...c, sources: (c.sources || []).map(({ source, channelId, language }) => (language ? { source, channelId, language } : { source, channelId })) }));
+    writeFileSync("health/channels.json", JSON.stringify({ at: new Date().toISOString(), list: slim }));
+  }
   console.log("channel snapshot", Array.isArray(snap) ? snap.length : 0);
 } catch (e) { console.log("channel snapshot failed", e.message); }
 const histFile = "health/history.json";
 const hist = existsSync(histFile) ? JSON.parse(readFileSync(histFile, "utf8")) : [];
-hist.push({ at: new Date().toISOString(), ok: rows.filter((r) => r.status === "ok").map((r) => r.id) });
+hist.push({ at: new Date().toISOString(), ok: rows.filter((r) => r.status === "ok" || r.status === "partly").map((r) => r.id) });
 writeFileSync(histFile, JSON.stringify(hist.slice(-30), null, 1));
 writeFileSync("health/report.json", JSON.stringify({ at: new Date().toISOString(), release: manifest.release, domains, rows }, null, 2));
 const md = ["# Source health", "", `Checked ${new Date().toUTCString()} from a GitHub server (release ${manifest.release}).`, "", "| Source | Kind | Status | Links | Playable | Channels | Live checked | Time |", "|---|---|---|---|---|---|---|---|",
