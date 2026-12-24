@@ -552,7 +552,9 @@
     if (m && COUNTRY_CODES[m[1].toLowerCase()] && !/^(tv|one|two|max|plus|news|live|hd|mix|action|kids)$/i.test(m[1])) return { base: name.slice(0, m.index).trim(), cc: COUNTRY_CODES[m[1].toLowerCase()] };
     return { base: name, cc: null };
   };
-  const nkey = (n) => n.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/&/g, "and").replace(/[^a-z0-9]+/g, " ").trim();
+  const nkeyLatin = (n) => n.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/&/g, "and").replace(/[^a-z0-9]+/g, " ").trim();
+  // Names in other scripts (Cyrillic, Chinese, Arabic) keep their letters, so they are not all merged into one channel.
+  const nkey = (n) => nkeyLatin(String(n || "")) || String(n || "").toLowerCase().normalize("NFKC").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
   // ---- logos for channels whose source sends none (iptv-org database, public domain)
   const LOGOS_URL = "https://raw.githubusercontent.com/abelmutinda9-rgb/mz-kit/main/dist/logos.json";
   // Keep in step with logoKey() in tools/logos.mjs.
@@ -680,7 +682,7 @@
   // with nothing saved still shows channels in a second or two.
   async function snapshotChannels() {
     const url = cfg.config && cfg.config.channelSnapshot; if (!url) return null;
-    try { const r = await fetch(url, { timeout: 10000 }); if (!r.ok) return null; const j = await r.json(); return Array.isArray(j) ? j : j && Array.isArray(j.list) ? j.list : null; } catch (_) { return null; }
+    try { const r = await fetch(url, { timeout: (cfg.race && cfg.race.snapshotTimeoutMs) || 25000 }); if (!r.ok) return null; const j = await r.json(); return Array.isArray(j) ? j : j && Array.isArray(j.list) ? j.list : null; } catch (_) { return null; }
   }
   // Users never wait on a refresh: a saved list (even an old one) shows at
   // once and is refreshed quietly; the app gets an "channels" event when the

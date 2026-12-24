@@ -1,14 +1,14 @@
 {
   "schema": 2,
   "api": 2,
-  "release": 10,
+  "release": 11,
   "name": "Core",
-  "updated": "2026-12-23T01:57:33.192Z",
+  "updated": "2026-12-24T13:28:02.606Z",
   "minAppBuild": 5,
   "prelude": {
     "file": "prelude.js",
-    "sha256": "a2c18bc998c0c833feef4ecaac67d6a012b24ca0e605a164f0e3acf5771e1e88",
-    "version": 20
+    "sha256": "4825a1638b9a7bc3cd31ddce0fefcffc3fd1ad0d12a0f80fd39cb248db210db7",
+    "version": 21
   },
   "race": {
     "providerTimeoutMs": 6000,
@@ -638,8 +638,8 @@
   ],
   "bundle": {
     "file": "core.js",
-    "sha256": "2016994bb4cc7deb002f7327c8a68f75af1d8224b803866789150f62dd06f95d",
-    "bytes": 1322607
+    "sha256": "abf3388012a026c579c1b954c50b40b5b3f190c08bbb71a71a03b03caa987944",
+    "bytes": 1322918
   },
   "revoked": [],
   "signature": {
